@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta http-equiv="X-Content-Security-Policy" content="upgrade-insecure-requests">
+    <title>项目详情 - 智慧农业大数据平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <h1><i class="fas fa-seedling"></i> 智慧农业大数据平台</h1>
+        <div class="time" id="currentTime"></div>
+    </nav>
+
+    <!-- 项目容器 -->
+    <div class="project-container">
+        <div class="project-header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </button>
+            <h2 id="projectName" style="margin-top: 15px;">--</h2>
+            <p id="projectInfo">加载中...</p>
+        </div>
+
+        <!-- 气象站数据面板 -->
+        <div class="project-weather-panel">
+            <h3><i class="fas fa-cloud-sun"></i> <span id="weatherStationName">园区气象站</span></h3>
+
+            <!-- 气象站动画场景 -->
+            <div class="weather-scene project-weather-scene">
+                <!-- 太阳 -->
+                <div class="weather-sun"></div>
+
+                <!-- 光照强度指示条 -->
+                <div class="light-intensity-bar">
+                    <div class="light-intensity-fill"></div>
+                </div>
+
+                <!-- 云朵 -->
+                <div class="weather-cloud weather-cloud-1"></div>
+                <div class="weather-cloud weather-cloud-2"></div>
+
+                <!-- 小鸟 -->
+                <div class="weather-bird">🐦</div>
+                <div class="weather-bird">🐦</div>
+
+                <!-- 围栏 -->
+                <div class="weather-fence">
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                </div>
+
+                <!-- 气象站支架 -->
+                <div class="weather-station-pole">
+                    <!-- 天线 -->
+                    <div class="weather-antenna"></div>
+                    <!-- 风向标 -->
+                    <div class="weather-vane"></div>
+                    <!-- 风向指示箭头 -->
+                    <div class="wind-direction-arrow">➤</div>
+                </div>
+
+                <!-- 风速杯 -->
+                <div class="weather-anemometer">
+                    <div class="weather-cups">
+                        <div class="weather-cup"></div>
+                        <div class="weather-cup"></div>
+                        <div class="weather-cup"></div>
+                        <div class="weather-cup"></div>
+                    </div>
+                </div>
+
+                <!-- 温湿度计 -->
+                <div class="weather-thermometer"></div>
+
+                <!-- 湿度指示器 -->
+                <div class="humidity-indicator"></div>
+
+                <!-- 雨量筒 -->
+                <div class="weather-rain-gauge">
+                    <div class="rain-gauge-marks"></div>
+                </div>
+
+                <!-- 雨滴动画 -->
+                <div class="rain-drops">
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                </div>
+
+                <!-- 小花 -->
+                <div class="weather-flower"></div>
+                <div class="weather-flower"></div>
+                <div class="weather-flower"></div>
+
+                <!-- 园区名称标签 - 右下角 -->
+                <div class="weather-station-label" id="projectStationLabel">--</div>
+            </div>
+
+            <!-- 气象数据网格 -->
+            <div class="weather-data-grid">
+                <div class="weather-data-item">
+                    <div class="weather-data-icon temp-icon"><i class="fas fa-thermometer-half"></i></div>
+                    <div class="weather-data-info">
+                        <div class="weather-data-label">温度</div>
+                        <div class="weather-data-value"><span id="projectTemp">--</span><span class="weather-data-unit">°C</span></div>
+                    </div>
+                </div>
+                <div class="weather-data-item">
+                    <div class="weather-data-icon humidity-icon"><i class="fas fa-tint"></i></div>
+                    <div class="weather-data-info">
+                        <div class="weather-data-label">湿度</div>
+                        <div class="weather-data-value"><span id="projectHumidity">--</span><span class="weather-data-unit">%</span></div>
+                    </div>
+                </div>
+                <div class="weather-data-item">
+                    <div class="weather-data-icon wind-icon"><i class="fas fa-wind"></i></div>
+                    <div class="weather-data-info">
+                        <div class="weather-data-label">风速</div>
+                        <div class="weather-data-value"><span id="projectWindSpeed">--</span><span class="weather-data-unit">m/s</span></div>
+                    </div>
+                </div>
+                <div class="weather-data-item">
+                    <div class="weather-data-icon winddir-icon"><i class="fas fa-compass"></i></div>
+                    <div class="weather-data-info">
+                        <div class="weather-data-label">风向</div>
+                        <div class="weather-data-value" id="projectWindDir">--</div>
+                    </div>
+                </div>
+                <div class="weather-data-item">
+                    <div class="weather-data-icon rain-icon"><i class="fas fa-cloud-rain"></i></div>
+                    <div class="weather-data-info">
+                        <div class="weather-data-label">降雨量</div>
+                        <div class="weather-data-value"><span id="projectRainfall">--</span><span class="weather-data-unit">mm</span></div>
+                    </div>
+                </div>
+                <div class="weather-data-item">
+                    <div class="weather-data-icon pressure-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    <div class="weather-data-info">
+                        <div class="weather-data-label">气压</div>
+                        <div class="weather-data-value"><span id="projectPressure">--</span><span class="weather-data-unit">hPa</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 大棚列表区域 -->
+        <div class="greenhouse-section">
+            <h3><i class="fas fa-warehouse"></i> 大棚列表</h3>
+            <div class="greenhouse-grid" id="greenhouseGrid">
+                <!-- 大棚卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/project.js"></script>
+</body>
+</html>

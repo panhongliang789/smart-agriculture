@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta http-equiv="X-Content-Security-Policy" content="upgrade-insecure-requests">
+    <title>智慧农业大数据平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 百度地图API - 如需真实地图，请将"您的百度地图AK密钥"替换为真实的AK -->
+    <!-- <script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=您的百度地图AK密钥"></script> -->
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <h1><i class="fas fa-seedling"></i> 搜途智慧农业大数据平台</h1>
+        <div class="time" id="currentTime"></div>
+    </nav>vercel loginvercel login
+
+    <!-- 主容器 -->
+    <div class="home-container">
+        <!-- 气象数据面板 -->
+        <div class="weather-panel">
+            <h2><i class="fas fa-cloud-sun"></i> 园区气象站</h2>
+
+            <!-- 项目选择器 -->
+            <select id="projectSelect" class="project-select" onchange="switchWeatherStation()">
+                <option value="0">顺义智慧农业示范园</option>
+                <option value="1">通州现代农业科技园</option>
+                <option value="2">大兴生态种植基地</option>
+                <option value="3">昌平有机农场</option>
+                <option value="4">房山绿色蔬菜基地</option>
+            </select>
+
+            <!-- 气象站动画场景 -->
+            <div class="weather-scene">
+                <!-- 太阳 -->
+                <div class="weather-sun"></div>
+
+                <!-- 光照强度指示条 -->
+                <div class="light-intensity-bar">
+                    <div class="light-intensity-fill"></div>
+                </div>
+
+                <!-- 云朵 -->
+                <div class="weather-cloud weather-cloud-1"></div>
+                <div class="weather-cloud weather-cloud-2"></div>
+
+                <!-- 小鸟 -->
+                <div class="weather-bird">🐦</div>
+                <div class="weather-bird">🐦</div>
+
+                <!-- 围栏 -->
+                <div class="weather-fence">
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                    <div class="fence-post"></div>
+                    <div class="fence-rail fence-rail-top"></div>
+                    <div class="fence-rail fence-rail-bottom"></div>
+                </div>
+
+                <!-- 气象站支架 -->
+                <div class="weather-station-pole">
+                    <!-- 天线 -->
+                    <div class="weather-antenna"></div>
+                    <!-- 风向标 -->
+                    <div class="weather-vane"></div>
+                    <!-- 风向指示箭头 -->
+                    <div class="wind-direction-arrow">➤</div>
+                </div>
+
+                <!-- 风速杯 -->
+                <div class="weather-anemometer">
+                    <div class="weather-cups">
+                        <div class="weather-cup"></div>
+                        <div class="weather-cup"></div>
+                        <div class="weather-cup"></div>
+                        <div class="weather-cup"></div>
+                    </div>
+                </div>
+
+                <!-- 温湿度计 -->
+                <div class="weather-thermometer"></div>
+
+                <!-- 湿度指示器 -->
+                <div class="humidity-indicator"></div>
+
+                <!-- 雨量筒 -->
+                <div class="weather-rain-gauge">
+                    <div class="rain-gauge-marks"></div>
+                </div>
+
+                <!-- 雨滴动画 -->
+                <div class="rain-drops">
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                    <div class="raindrop"></div>
+                </div>
+
+                <!-- 小花 -->
+                <div class="weather-flower"></div>
+                <div class="weather-flower"></div>
+                <div class="weather-flower"></div>
+
+                <!-- 园区名称标签 - 右下角 -->
+                <div class="weather-station-label" id="stationLabel">顺义智慧农业示范园</div>
+            </div>
+
+            <div class="weather-item">
+                <div class="label"><i class="fas fa-thermometer-half"></i> 温度</div>
+                <div class="value">
+                    <span id="temp">--</span>
+                    <span class="unit">°C</span>
+                </div>
+            </div>
+
+            <div class="weather-item">
+                <div class="label"><i class="fas fa-tint"></i> 湿度</div>
+                <div class="value">
+                    <span id="humidity">--</span>
+                    <span class="unit">%</span>
+                </div>
+            </div>
+
+            <div class="weather-item">
+                <div class="label"><i class="fas fa-wind"></i> 风速</div>
+                <div class="value">
+                    <span id="windSpeed">--</span>
+                    <span class="unit">m/s</span>
+                </div>
+            </div>
+
+            <div class="weather-item">
+                <div class="label"><i class="fas fa-compass"></i> 风向</div>
+                <div class="value">
+                    <span id="windDir">--</span>
+                </div>
+            </div>
+
+            <div class="weather-item">
+                <div class="label"><i class="fas fa-cloud-rain"></i> 降雨量</div>
+                <div class="value">
+                    <span id="rainfall">--</span>
+                    <span class="unit">mm</span>
+                </div>
+            </div>
+
+            <div class="weather-item">
+                <div class="label"><i class="fas fa-tachometer-alt"></i> 气压</div>
+                <div class="value">
+                    <span id="pressure">--</span>
+                    <span class="unit">hPa</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 地图容器 -->
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+
+        <!-- 统计看板 -->
+        <div class="stats-panel">
+            <h2><i class="fas fa-chart-bar"></i> 项目分布统计</h2>
+
+            <div class="stat-card success">
+                <div class="stat-label"><i class="fas fa-map-marked-alt"></i> 园区项目总数</div>
+                <div class="stat-value">
+                    <span id="totalProjects">5</span>
+                    <span class="stat-unit">个</span>
+                </div>
+            </div>
+
+            <div class="stat-card info">
+                <div class="stat-label"><i class="fas fa-warehouse"></i> 大棚总数</div>
+                <div class="stat-value">
+                    <span id="totalGreenhouses">360</span>
+                    <span class="stat-unit">个</span>
+                </div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-label"><i class="fas fa-check-circle"></i> 设备在线数</div>
+                <div class="stat-value">
+                    <span id="onlineDevices">1,248</span>
+                    <span class="stat-unit">台</span>
+                </div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-label"><i class="fas fa-exclamation-triangle"></i> 设备离线数</div>
+                <div class="stat-value">
+                    <span id="offlineDevices">52</span>
+                    <span class="stat-unit">台</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label"><i class="fas fa-percentage"></i> 在线率</div>
+                <div class="stat-value">
+                    <span id="onlineRate">96.0</span>
+                    <span class="stat-unit">%</span>
+                </div>
+            </div>
+
+            <div class="project-list">
+                <h3><i class="fas fa-list"></i> 项目列表</h3>
+                <div id="projectListContainer">
+                    <!-- 项目列表将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

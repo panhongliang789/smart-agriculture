@@ -1,0 +1,1527 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* 导航栏 */
+.navbar {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+.navbar h1 {
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.navbar .time {
+    color: #00ff88;
+    font-size: 16px;
+    font-family: 'Courier New', monospace;
+}
+
+/* 首页布局 */
+.home-container {
+    display: flex;
+    margin-top: 60px;
+    height: calc(100vh - 60px);
+    gap: 15px;
+    padding: 15px;
+}
+
+/* 气象数据面板 */
+.weather-panel {
+    width: 280px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+    border-radius: 10px;
+}
+
+.weather-panel h2 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 20px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+/* 项目选择器 */
+.project-select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 15px;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8eaf6 100%);
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.3s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+.project-select:hover {
+    border-color: #764ba2;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.project-select:focus {
+    border-color: #764ba2;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.weather-item {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    transition: transform 0.3s;
+}
+
+.weather-item:hover {
+    transform: translateY(-5px);
+}
+
+.weather-item .label {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.weather-item .value {
+    color: #333;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.weather-item .unit {
+    color: #999;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+/* 气象站动画场景 */
+.weather-scene {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 60%, #90EE90 60%, #228B22 100%);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 园区名称标签 - 右下角 */
+.weather-station-label {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 10;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.weather-station-label:hover {
+    background: rgba(102, 126, 234, 0.9);
+    transform: scale(1.05);
+}
+
+/* 太阳（光照传感器指示器）*/
+.weather-sun {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle, #FFF700 0%, #FFD700 50%, #FFA500 100%);
+    border-radius: 50%;
+    top: 15px;
+    right: 30px;
+    box-shadow: 0 0 30px #FFD700, 0 0 60px rgba(255, 215, 0, 0.5), 0 0 90px rgba(255, 165, 0, 0.3);
+    animation: sunPulse 3s ease-in-out infinite;
+    z-index: 5;
+}
+
+@keyframes sunPulse {
+    0%, 100% {
+        box-shadow: 0 0 30px #FFD700, 0 0 60px rgba(255, 215, 0, 0.5), 0 0 90px rgba(255, 165, 0, 0.3);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 50px #FFD700, 0 0 100px rgba(255, 215, 0, 0.7), 0 0 130px rgba(255, 165, 0, 0.5);
+        transform: scale(1.08);
+    }
+}
+
+/* 太阳光线 */
+.weather-sun::before {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    top: -15px;
+    left: -15px;
+    background: radial-gradient(circle, rgba(255, 247, 0, 0.5) 0%, rgba(255, 215, 0, 0.3) 40%, transparent 70%);
+    animation: sunRayRotate 10s linear infinite;
+}
+
+.weather-sun::after {
+    content: '☀';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    color: #FFF;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes sunRayRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 光照强度指示条 */
+.light-intensity-bar {
+    position: absolute;
+    bottom: 65px;
+    right: 25px;
+    width: 8px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.light-intensity-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 70%;
+    background: linear-gradient(180deg, #FFD700 0%, #FFA500 100%);
+    border-radius: 0 0 4px 4px;
+    animation: lightIntensityChange 4s ease-in-out infinite;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+}
+
+@keyframes lightIntensityChange {
+    0%, 100% { height: 60%; }
+    50% { height: 85%; }
+}
+
+/* 云朵 */
+.weather-cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+}
+
+.weather-cloud::before,
+.weather-cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+.weather-cloud-1 {
+    width: 60px;
+    height: 20px;
+    top: 25px;
+    left: 20px;
+    animation: cloudFloat1 15s linear infinite;
+}
+
+.weather-cloud-1::before {
+    width: 25px;
+    height: 25px;
+    top: -12px;
+    left: 10px;
+}
+
+.weather-cloud-1::after {
+    width: 35px;
+    height: 35px;
+    top: -18px;
+    left: 25px;
+}
+
+.weather-cloud-2 {
+    width: 45px;
+    height: 15px;
+    top: 45px;
+    left: -20px;
+    animation: cloudFloat2 20s linear infinite;
+}
+
+.weather-cloud-2::before {
+    width: 20px;
+    height: 20px;
+    top: -10px;
+    left: 8px;
+}
+
+.weather-cloud-2::after {
+    width: 28px;
+    height: 28px;
+    top: -15px;
+    left: 20px;
+}
+
+@keyframes cloudFloat1 {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(280px); }
+}
+
+@keyframes cloudFloat2 {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(300px); }
+}
+
+/* 围栏 */
+.weather-fence {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 35px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.fence-post {
+    width: 5px;
+    height: 35px;
+    background: linear-gradient(180deg, #8B4513 0%, #654321 100%);
+    border-radius: 2px 2px 0 0;
+    position: relative;
+    z-index: 2;
+}
+
+.fence-post::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -2px;
+    width: 9px;
+    height: 8px;
+    background: #8B4513;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+
+.fence-rail {
+    position: absolute;
+    width: 200px;
+    height: 4px;
+    background: linear-gradient(90deg, #A0522D, #8B4513, #A0522D);
+    left: 0;
+}
+
+.fence-rail-top {
+    bottom: 18px;
+}
+
+.fence-rail-bottom {
+    bottom: 6px;
+}
+
+/* 气象站支架 */
+.weather-station-pole {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 100px;
+    background: linear-gradient(180deg, #666 0%, #444 100%);
+    border-radius: 3px;
+}
+
+/* 风向标 */
+.weather-vane {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    background: #555;
+    animation: vaneRotate 8s ease-in-out infinite;
+    transform-origin: center;
+}
+
+.weather-vane::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: -6px;
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 15px solid #e74c3c;
+}
+
+.weather-vane::after {
+    content: '';
+    position: absolute;
+    right: -8px;
+    top: -4px;
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 12px solid #555;
+}
+
+@keyframes vaneRotate {
+    0%, 100% { transform: translateX(-50%) rotate(-15deg); }
+    50% { transform: translateX(-50%) rotate(15deg); }
+}
+
+/* 风速杯（改进版）*/
+.weather-anemometer {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 30px;
+    background: linear-gradient(180deg, #777 0%, #555 100%);
+    border-radius: 3px;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+    z-index: 4;
+}
+
+.weather-anemometer::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 35px;
+    height: 6px;
+    background: linear-gradient(90deg, #666 0%, #888 50%, #666 100%);
+    border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* 旋转杯 */
+.weather-cups {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 50px;
+    animation: cupsSpin 1.5s linear infinite;
+}
+
+.weather-cup {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.weather-cup:nth-child(1) {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 30% 30%, #ff6b6b, #e74c3c);
+}
+
+.weather-cup:nth-child(2) {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    background: radial-gradient(circle at 30% 30%, #74b9ff, #3498db);
+}
+
+.weather-cup:nth-child(3) {
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 30% 30%, #55efc4, #2ecc71);
+}
+
+.weather-cup:nth-child(4) {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: radial-gradient(circle at 30% 30%, #ffeaa7, #f39c12);
+}
+
+@keyframes cupsSpin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* 风向指示箭头 */
+.wind-direction-arrow {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    color: #e74c3c;
+    animation: windDirectionChange 8s ease-in-out infinite;
+    z-index: 5;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes windDirectionChange {
+    0%, 100% { transform: translateX(-50%) rotate(0deg); }
+    25% { transform: translateX(-50%) rotate(45deg); }
+    50% { transform: translateX(-50%) rotate(90deg); }
+    75% { transform: translateX(-50%) rotate(135deg); }
+}
+
+/* 温湿度计（改进版）*/
+.weather-thermometer {
+    position: absolute;
+    bottom: 80px;
+    left: 35%;
+    width: 14px;
+    height: 45px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(230, 230, 230, 0.9));
+    border-radius: 7px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    z-index: 3;
+}
+
+/* 温度计刻度线 */
+.weather-thermometer::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 2px;
+    width: 4px;
+    height: 35px;
+    background: repeating-linear-gradient(
+        180deg,
+        transparent,
+        transparent 6px,
+        rgba(0, 0, 0, 0.2) 6px,
+        rgba(0, 0, 0, 0.2) 7px
+    );
+    z-index: 2;
+}
+
+.weather-thermometer::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 60%;
+    background: linear-gradient(180deg, #ff6b6b 0%, #ee5a24 50%, #c0392b 100%);
+    animation: thermoRise 4s ease-in-out infinite;
+    border-radius: 0 0 5px 5px;
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes thermoRise {
+    0%, 100% { height: 50%; }
+    50% { height: 75%; }
+}
+
+/* 湿度指示器（水滴图标）*/
+.humidity-indicator {
+    position: absolute;
+    bottom: 85px;
+    left: 28%;
+    width: 16px;
+    height: 20px;
+    z-index: 3;
+    animation: humidityPulse 3s ease-in-out infinite;
+}
+
+.humidity-indicator::before {
+    content: '💧';
+    font-size: 16px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.humidity-indicator::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 2px;
+    width: 12px;
+    height: 4px;
+    background: rgba(52, 152, 219, 0.6);
+    border-radius: 50%;
+    animation: humidityDrop 3s ease-in-out infinite;
+}
+
+@keyframes humidityPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes humidityDrop {
+    0%, 100% { width: 10px; opacity: 0.5; }
+    50% { width: 14px; opacity: 0.8; }
+}
+
+/* 雨量筒（改进版）*/
+.weather-rain-gauge {
+    position: absolute;
+    bottom: 60px;
+    right: 35%;
+    width: 20px;
+    height: 40px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(220, 220, 255, 0.95));
+    border: 2px solid #999;
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    z-index: 3;
+}
+
+.weather-rain-gauge::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    height: 8px;
+    background: linear-gradient(180deg, #bbb, #999);
+    border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.weather-rain-gauge::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30%;
+    background: linear-gradient(180deg, #74b9ff 0%, #0984e3 50%, #0652DD 100%);
+    animation: rainRise 5s ease-in-out infinite;
+    box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes rainRise {
+    0%, 100% { height: 20%; }
+    50% { height: 40%; }
+}
+
+/* 雨滴动画 */
+.rain-drops {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.raindrop {
+    position: absolute;
+    width: 3px;
+    height: 12px;
+    background: linear-gradient(180deg, transparent, #74b9ff, #0984e3);
+    border-radius: 0 0 3px 3px;
+    animation: rainFall 1.5s linear infinite;
+    opacity: 0.8;
+}
+
+.raindrop:nth-child(1) {
+    left: 30%;
+    animation-delay: 0s;
+    top: -15px;
+}
+
+.raindrop:nth-child(2) {
+    left: 50%;
+    animation-delay: 0.3s;
+    top: -20px;
+}
+
+.raindrop:nth-child(3) {
+    left: 70%;
+    animation-delay: 0.6s;
+    top: -18px;
+}
+
+.raindrop:nth-child(4) {
+    left: 40%;
+    animation-delay: 0.9s;
+    top: -22px;
+}
+
+.raindrop:nth-child(5) {
+    left: 60%;
+    animation-delay: 1.2s;
+    top: -16px;
+}
+
+@keyframes rainFall {
+    0% {
+        transform: translateY(0) scaleY(1);
+        opacity: 0;
+    }
+    10% {
+        opacity: 0.8;
+    }
+    90% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(200px) scaleY(0.5);
+        opacity: 0;
+    }
+}
+
+/* 雨量刻度线 */
+.rain-gauge-marks {
+    position: absolute;
+    right: 2px;
+    top: 5px;
+    width: 6px;
+    height: 32px;
+    background: repeating-linear-gradient(
+        180deg,
+        transparent,
+        transparent 7px,
+        rgba(0, 0, 0, 0.25) 7px,
+        rgba(0, 0, 0, 0.25) 8px
+    );
+    z-index: 2;
+}
+
+/* 草地上的小花 */
+.weather-flower {
+    position: absolute;
+    bottom: 55px;
+    width: 8px;
+    height: 8px;
+    background: #ff69b4;
+    border-radius: 50%;
+    animation: flowerSway 3s ease-in-out infinite;
+}
+
+.weather-flower::before {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 15px;
+    background: #228B22;
+}
+
+.weather-flower:nth-child(1) { left: 15%; animation-delay: 0s; }
+.weather-flower:nth-child(2) { left: 70%; animation-delay: 0.5s; background: #ffd700; }
+.weather-flower:nth-child(3) { left: 85%; animation-delay: 1s; background: #ff6347; }
+
+@keyframes flowerSway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+
+/* 小鸟 */
+.weather-bird {
+    position: absolute;
+    font-size: 14px;
+    animation: birdFly 12s linear infinite;
+}
+
+.weather-bird:nth-child(1) {
+    top: 30px;
+    animation-delay: 0s;
+}
+
+.weather-bird:nth-child(2) {
+    top: 50px;
+    animation-delay: 3s;
+    font-size: 10px;
+}
+
+@keyframes birdFly {
+    0% { left: -20px; }
+    100% { left: 300px; }
+}
+
+/* 信号塔天线闪烁 */
+.weather-antenna {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background: #666;
+}
+
+.weather-antenna::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -3px;
+    width: 8px;
+    height: 8px;
+    background: #e74c3c;
+    border-radius: 50%;
+    animation: antennaBlink 2s ease-in-out infinite;
+}
+
+@keyframes antennaBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px #e74c3c; }
+    50% { opacity: 0.3; box-shadow: 0 0 2px #e74c3c; }
+}
+
+
+/* 地图容器 */
+.map-container {
+    flex: 1;
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+}
+
+/* 统计看板 */
+.stats-panel {
+    width: 320px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+    border-radius: 10px;
+}
+
+.stats-panel h2 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 20px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card .stat-label {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.stat-card .stat-value {
+    color: #333;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.stat-card .stat-unit {
+    color: #999;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+.stat-card.success {
+    background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+}
+
+.stat-card.warning {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.stat-card.info {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.project-list {
+    margin-top: 20px;
+}
+
+.project-list h3 {
+    color: #333;
+    font-size: 16px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 8px;
+}
+
+.project-item {
+    background: white;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-left: 3px solid #667eea;
+}
+
+.project-item:hover {
+    transform: translateX(5px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.project-item .project-name {
+    font-size: 14px;
+    color: #333;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.project-item .project-detail {
+    font-size: 12px;
+    color: #666;
+}
+
+/* 项目详情页 */
+.project-container {
+    margin-top: 60px;
+    padding: 30px;
+    min-height: calc(100vh - 60px);
+}
+
+.project-header {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.project-header h2 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.back-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.back-btn:hover {
+    background: #5568d3;
+}
+
+/* 项目详情页气象站面板 */
+.project-weather-panel {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.project-weather-panel h3 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 18px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.project-weather-panel h3 i {
+    color: #667eea;
+    margin-right: 8px;
+}
+
+/* 项目页气象场景 */
+.project-weather-scene {
+    margin-bottom: 20px;
+}
+
+/* 气象数据网格 */
+.weather-data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.weather-data-item {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.weather-data-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.weather-data-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.temp-icon {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+}
+
+.humidity-icon {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+}
+
+.wind-icon {
+    background: linear-gradient(135deg, #55efc4, #00b894);
+}
+
+.winddir-icon {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+}
+
+.rain-icon {
+    background: linear-gradient(135deg, #81ecec, #00cec9);
+}
+
+.pressure-icon {
+    background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+}
+
+.weather-data-info {
+    flex: 1;
+}
+
+.weather-data-label {
+    color: #666;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.weather-data-value {
+    color: #333;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.weather-data-unit {
+    color: #999;
+    font-size: 14px;
+    margin-left: 4px;
+    font-weight: normal;
+}
+
+/* 大棚区域标题 */
+.greenhouse-section {
+    margin-top: 10px;
+}
+
+.greenhouse-section h3 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 18px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.greenhouse-section h3 i {
+    color: #667eea;
+    margin-right: 8px;
+}
+
+/* 大棚网格 */
+.greenhouse-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.greenhouse-card {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.greenhouse-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.greenhouse-card .number {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.greenhouse-card .status {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 auto;
+}
+
+.status-online {
+    background: #00ff88;
+    box-shadow: 0 0 10px #00ff88;
+}
+
+.status-offline {
+    background: #ff4444;
+    box-shadow: 0 0 10px #ff4444;
+}
+
+/* 更多按钮 */
+.load-more-btn {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.load-more-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.load-more-btn i {
+    margin-right: 8px;
+}
+
+/* 监控页面 */
+.monitor-container {
+    margin-top: 60px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    min-height: calc(100vh - 60px);
+}
+
+/* 监控画面区域 */
+.camera-section {
+    flex: 3;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.camera-section h3 {
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.camera-display {
+    background: #000;
+    height: 400px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.camera-placeholder {
+    text-align: center;
+}
+
+.camera-placeholder i {
+    font-size: 80px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.camera-controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.camera-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.camera-btn:hover {
+    background: #5568d3;
+}
+
+.camera-btn.active {
+    background: #00ff88;
+    color: #333;
+}
+
+/* 云台控制 */
+.ptz-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    padding: 20px;
+    background: #f5f7fa;
+    border-radius: 10px;
+}
+
+.ptz-circle {
+    position: relative;
+    width: 180px;
+    height: 180px;
+}
+
+.ptz-btn {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.ptz-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.ptz-btn:active {
+    transform: scale(0.95);
+}
+
+.ptz-up {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.ptz-down {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.ptz-left {
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ptz-right {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.ptz-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.ptz-zoom {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    justify-content: center;
+}
+
+.ptz-zoom button {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.ptz-zoom button:hover {
+    background: #5568d3;
+}
+
+/* 数据和控制面板 */
+.data-section {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* 环境监测面板 */
+.env-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.env-panel h3 {
+    color: #333;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.env-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.env-item {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 15px;
+    border-radius: 8px;
+    color: white;
+}
+
+.env-item .env-label {
+    font-size: 12px;
+    opacity: 0.9;
+    margin-bottom: 5px;
+}
+
+.env-item .env-value {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.env-item .env-unit {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-left: 5px;
+}
+
+/* 设备控制面板 */
+.control-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.control-panel h3 {
+    color: #333;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.control-mode-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.mode-tab {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid #667eea;
+    background: white;
+    color: #667eea;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.mode-tab:hover {
+    background: #f0f0ff;
+}
+
+.mode-tab.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.control-item {
+    background: #f5f7fa;
+    padding: 15px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.control-item .control-label {
+    color: #333;
+    font-size: 14px;
+}
+
+/* 开关样式 */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.4s;
+    border-radius: 26px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #00ff88;
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+    .monitor-container {
+        flex-direction: column;
+    }
+
+    .camera-section,
+    .data-section {
+        flex: none;
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .weather-panel {
+        width: 250px;
+    }
+
+    .env-grid,
+    .control-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .greenhouse-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+}

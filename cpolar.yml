@@ -1,0 +1,11 @@
+authtoken: YjU2N2ZkNWUtZjNjOS00NTA4LTkxYzAtZGRjNzM4NWE4YWE1
+email: pan@wtcasy.com
+tunnels:
+  smart-agriculture:
+    proto: http
+    addr: "9090"
+    inspect: "false"
+    bind_tls: both
+    region: cn_top
+    disable_keep_alives: "false"
+    redirect_https: "false"

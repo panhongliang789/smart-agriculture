@@ -1,0 +1,379 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大棚管理 - 智慧农业后台</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 0; background: #f5f7fa; }
+        .admin-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .admin-header h1 { margin: 0; font-size: 24px; }
+        .admin-nav { display: flex; gap: 20px; }
+        .admin-nav a { color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; transition: background 0.3s; }
+        .admin-nav a:hover { background: rgba(255,255,255,0.2); }
+        .admin-nav a.active { background: rgba(255,255,255,0.3); }
+        .admin-container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); margin-bottom: 20px; }
+        .card h2 { margin: 0 0 20px 0; color: #333; font-size: 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; }
+        .btn-warning { background: #ffc107; color: #333; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        .project-selector { margin-bottom: 20px; display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .project-selector label { font-weight: 500; color: #333; }
+        .project-selector select { padding: 10px; border: 2px solid #667eea; border-radius: 6px; font-size: 14px; min-width: 300px; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid #e0e0e0; }
+        .data-table th { background: #f8f9fa; color: #333; font-weight: 600; }
+        .data-table tr:hover { background: #f8f9fa; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #667eea; padding-bottom: 10px; }
+        .modal-header h3 { margin: 0; color: #333; }
+        .modal-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #666; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #333; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #667eea; }
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .logout-btn { background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+        .empty-state i { font-size: 48px; margin-bottom: 10px; }
+        .status-badge { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1><i class="fas fa-seedling"></i> 智慧农业后台管理</h1>
+        <div class="admin-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> 首页</a>
+            <a href="projects.html"><i class="fas fa-map-marker-alt"></i> 项目管理</a>
+            <a href="greenhouses.html" class="active"><i class="fas fa-warehouse"></i> 大棚管理</a>
+            <a href="devices.html"><i class="fas fa-cogs"></i> 设备管理</a>
+            <a href="weather.html"><i class="fas fa-cloud-sun"></i> 气象站管理</a>
+            <a href="ai-strategy.html"><i class="fas fa-brain"></i> AI策略管理</a>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出</button>
+        </div>
+    </div>
+    
+    <div class="admin-container">
+        <div class="card">
+            <h2><i class="fas fa-warehouse"></i> 大棚管理</h2>
+            <p style="color: #666; margin-bottom: 20px;">管理各项目下的大棚信息，可以添加、编辑、删除大棚</p>
+            
+            <div class="project-selector">
+                <label><i class="fas fa-map-marker-alt"></i> 选择项目：</label>
+                <select id="projectSelect" onchange="loadGreenhouses()">
+                    <option value="">请先选择项目</option>
+                </select>
+                <button class="btn btn-primary" onclick="showAddModal()" id="addBtn" disabled>
+                    <i class="fas fa-plus"></i> 添加大棚
+                </button>
+            </div>
+            
+            <div id="greenhouseContainer">
+                <div class="empty-state">
+                    <i class="fas fa-warehouse"></i>
+                    <p>请先选择一个项目查看大棚列表</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="greenhouseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-warehouse"></i> 添加大棚</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="greenhouseForm">
+                <input type="hidden" id="greenhouseId">
+                <div class="form-group">
+                    <label>大棚编号 <span style="color: red;">*</span></label>
+                    <input type="text" id="ghCode" placeholder="如：GH001" required>
+                </div>
+                <div class="form-group">
+                    <label>大棚名称 <span style="color: red;">*</span></label>
+                    <input type="text" id="ghName" placeholder="如：大棚01" required>
+                </div>
+                <div class="form-group">
+                    <label>所属项目</label>
+                    <select id="ghProject" required></select>
+                </div>
+                <div class="form-group">
+                    <label>面积 (平方米)</label>
+                    <input type="number" id="ghArea" placeholder="如：500" step="0.01" min="0">
+                </div>
+                <div class="form-group">
+                    <label>作物类型</label>
+                    <input type="text" id="ghCrop" placeholder="如：西红柿、黄瓜、草莓">
+                </div>
+                <div class="form-group">
+                    <label>大棚状态</label>
+                    <select id="ghStatus">
+                        <option value="active">启用</option>
+                        <option value="inactive">停用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <textarea id="ghRemark" rows="3" placeholder="可选填写备注信息"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal()" style="background: #6c757d; color: white;">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+        const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        let projects = [];
+        let currentProjectId = null;
+        
+        async function checkAuth() {
+            const { data: { session } } = await authClient.auth.getSession();
+            if (!session) {
+                console.log('未登录，跳转到登录页');
+                window.location.href = 'login.html';
+            } else {
+                console.log('已登录，用户:', session.user.email);
+            }
+        }
+        
+        async function loadProjects() {
+            console.log('开始加载项目列表...');
+            const { data, error } = await authClient.from('projects').select('*').order('id');
+            
+            if (error) {
+                console.error('加载项目失败:', error);
+                alert('加载项目失败: ' + error.message);
+                return;
+            }
+            
+            if (!data || data.length === 0) {
+                console.warn('数据库中没有项目数据');
+                alert('数据库中没有项目数据，请先在"项目管理"中添加项目');
+                return;
+            }
+            
+            projects = data;
+            console.log('成功加载项目:', projects.length, '个');
+            
+            const select = document.getElementById('projectSelect');
+            const ghProject = document.getElementById('ghProject');
+            
+            select.innerHTML = '<option value="">请先选择项目</option>';
+            ghProject.innerHTML = '';
+            
+            projects.forEach(p => {
+                select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                ghProject.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+            });
+            
+            console.log('项目下拉框已填充');
+        }
+        
+        async function loadGreenhouses() {
+            const projectId = document.getElementById('projectSelect').value;
+            const addBtn = document.getElementById('addBtn');
+            const container = document.getElementById('greenhouseContainer');
+            
+            console.log('选择的项目ID:', projectId);
+            
+            if (!projectId) {
+                addBtn.disabled = true;
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-warehouse"></i>
+                        <p>请先选择一个项目查看大棚列表</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            currentProjectId = projectId;
+            addBtn.disabled = false;
+            
+            console.log('开始加载大棚列表，项目ID:', projectId);
+            
+            const { data, error } = await authClient
+                .from('greenhouses')
+                .select('*')
+                .eq('project_id', projectId)
+                .order('code');
+            
+            if (error) {
+                console.error('加载大棚失败:', error);
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>加载失败: ' + error.message + '</p></div>';
+                return;
+            }
+            
+            console.log('加载到大棚数据:', data ? data.length : 0, '个');
+            
+            if (!data || data.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-warehouse"></i>
+                        <p>该项目暂无大棚，点击"添加大棚"按钮创建</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>大棚编号</th>
+                            <th>大棚名称</th>
+                            <th>面积(㎡)</th>
+                            <th>作物类型</th>
+                            <th>状态</th>
+                            <th>备注</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            data.forEach(gh => {
+                const statusClass = gh.status === 'active' ? 'status-active' : 'status-inactive';
+                const statusText = gh.status === 'active' ? '启用' : '停用';
+                html += `
+                    <tr>
+                        <td>${gh.code || '-'}</td>
+                        <td>${gh.name || '-'}</td>
+                        <td>${gh.area || '-'}</td>
+                        <td>${gh.crop_type || '-'}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${gh.remark || '-'}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editGreenhouse('${gh.id}')">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="manageDevices('${gh.id}', '${gh.name}')">
+                                <i class="fas fa-cogs"></i> 设备管理
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteGreenhouse('${gh.id}')">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        function showAddModal() {
+            if (!currentProjectId) {
+                alert('请先选择项目');
+                return;
+            }
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus"></i> 添加大棚';
+            document.getElementById('greenhouseForm').reset();
+            document.getElementById('greenhouseId').value = '';
+            document.getElementById('ghProject').value = currentProjectId;
+            document.getElementById('greenhouseModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('greenhouseModal').classList.remove('active');
+        }
+        
+        async function editGreenhouse(id) {
+            const { data, error } = await supabase.from('greenhouses').select('*').eq('id', id).single();
+            if (error) {
+                alert('加载大棚信息失败: ' + error.message);
+                return;
+            }
+            
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> 编辑大棚';
+            document.getElementById('greenhouseId').value = data.id;
+            document.getElementById('ghCode').value = data.code || '';
+            document.getElementById('ghName').value = data.name || '';
+            document.getElementById('ghProject').value = data.project_id;
+            document.getElementById('ghArea').value = data.area || '';
+            document.getElementById('ghCrop').value = data.crop_type || '';
+            document.getElementById('ghStatus').value = data.status || 'active';
+            document.getElementById('ghRemark').value = data.remark || '';
+            document.getElementById('greenhouseModal').classList.add('active');
+        }
+        
+        function manageDevices(greenhouseId, greenhouseName) {
+            window.location.href = `devices.html?greenhouseId=${greenhouseId}&greenhouseName=${encodeURIComponent(greenhouseName)}`;
+        }
+        
+        document.getElementById('greenhouseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('greenhouseId').value;
+            const greenhouseData = {
+                code: document.getElementById('ghCode').value,
+                name: document.getElementById('ghName').value,
+                project_id: parseInt(document.getElementById('ghProject').value),
+                area: parseFloat(document.getElementById('ghArea').value) || null,
+                crop_type: document.getElementById('ghCrop').value || null,
+                status: document.getElementById('ghStatus').value,
+                remark: document.getElementById('ghRemark').value || null
+            };
+            
+            let result;
+            if (id) {
+                result = await supabase.from('greenhouses').update(greenhouseData).eq('id', id);
+            } else {
+                result = await supabase.from('greenhouses').insert([greenhouseData]);
+            }
+            
+            if (result.error) {
+                alert('保存失败: ' + result.error.message);
+                return;
+            }
+            
+            alert(id ? '更新成功' : '添加成功');
+            closeModal();
+            loadGreenhouses();
+        });
+        
+        async function deleteGreenhouse(id) {
+            if (!confirm('确定要删除这个大棚吗？删除后该大棚下的所有设备也将被删除，此操作不可恢复！')) {
+                return;
+            }
+            
+            const { error } = await supabase.from('greenhouses').delete().eq('id', id);
+            if (error) {
+                alert('删除失败: ' + error.message);
+                return;
+            }
+            
+            alert('删除成功');
+            loadGreenhouses();
+        }
+        
+        async function logout() {
+            await supabase.auth.signOut();
+            window.location.href = 'login.html';
+        }
+        
+        checkAuth();
+        loadProjects();
+    </script>
+</body>
+</html>

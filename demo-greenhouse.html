@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虚拟示范大棚 - 智慧农业大数据平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .monitor-container{flex-direction:column !important;padding:0 !important;gap:0 !important}
+        .top-row{display:flex !important;gap:0;flex:1}
+        .left-panel{flex:3 !important}
+        .right-panel{flex:1 !important;display:flex;flex-direction:column;gap:10px;padding:10px 10px 0 0}
+        .camera-section{background:white;border-radius:10px;padding:15px;box-shadow:0 4px 15px rgba(0,0,0,0.1);height:100%}
+        .camera-display{height:100% !important;border-radius:8px;position:relative}
+        .demo-scene{position:relative;width:100%;height:100%;background:linear-gradient(180deg,#87CEEB 0%,#B0E0E6 40%,#90EE90 100%);border-radius:8px;overflow:hidden;transition:filter 0.8s ease}
+        .demo-scene.vent-active{filter:brightness(1.15) saturate(1.1)}
+        .steel-frame{position:absolute;top:0;left:0;right:0;height:60px;z-index:20}
+        .steel-pole{position:absolute;width:6px;height:100%;background:linear-gradient(90deg,#9B9B9B,#C0C0C0,#9B9B9B);box-shadow:2px 0 5px rgba(0,0,0,0.4)}
+        .steel-pole:nth-child(1){left:8%}.steel-pole:nth-child(2){left:25%}.steel-pole:nth-child(3){left:50%}.steel-pole:nth-child(4){left:75%}.steel-pole:nth-child(5){left:92%}
+        .steel-beam{position:absolute;top:0;left:0;right:0;height:10px;background:linear-gradient(180deg,#D0D0D0,#A0A0A0);box-shadow:0 3px 8px rgba(0,0,0,0.4)}
+        .camera-system{position:absolute;top:15px;left:0;right:0;height:80px;z-index:25;display:flex;justify-content:space-between;align-items:flex-start;padding:0 12%}
+        .bullet-camera{display:flex;flex-direction:column;align-items:center}
+        .bullet-body{width:50px;height:25px;background:linear-gradient(180deg,#4A4A4A,#2A2A2A);border-radius:4px;position:relative;box-shadow:0 3px 8px rgba(0,0,0,0.5)}
+        .bullet-lens{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:10px;height:10px;background:radial-gradient(circle at 30% 30%,#606060,#1A1A1A);border-radius:50%;border:2px solid #505050}
+        .bullet-label{font-size:11px;color:white;margin-top:8px;text-shadow:0 1px 3px rgba(0,0,0,0.9);font-weight:bold}
+        .dome-camera{display:flex;flex-direction:column;align-items:center}
+        .dome-base{width:60px;height:30px;background:linear-gradient(180deg,#E8E8E8,#C8C8C8);border-radius:30px 30px 0 0;position:relative;box-shadow:0 3px 10px rgba(0,0,0,0.4)}
+        .dome-cover{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:50px;height:25px;background:radial-gradient(circle at 40% 40%,rgba(100,150,255,0.4),rgba(50,100,200,0.2));border-radius:50%;border:2px solid rgba(150,200,255,0.6)}
+        .dome-lens{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:16px;height:16px;background:radial-gradient(circle at 30% 30%,#303030,#0A0A0A);border-radius:50%;transition:transform 0.5s ease}
+        .dome-label{font-size:11px;color:white;margin-top:8px;text-shadow:0 1px 3px rgba(0,0,0,0.9);font-weight:bold}
+        .shade-net-container{position:absolute;top:0;left:0;right:0;height:50px;z-index:30;display:flex;overflow:hidden}
+        .shade-net{position:absolute;top:0;height:100%;width:50%;transition:all 1.5s ease-in-out}
+        .shade-net-left{left:0}
+        .shade-net-right{right:0}
+        .shade-net-left.closed{width:50%;opacity:1}
+        .shade-net-right.closed{width:50%;opacity:1}
+        .shade-net-left.open{width:10%;opacity:0.8}
+        .shade-net-right.open{width:10%;opacity:0.8}
+        .shade-net-fold{width:100%;height:100%;background:repeating-linear-gradient(90deg,rgba(150,150,150,0.7) 0px,rgba(180,180,180,0.6) 8px,rgba(120,120,120,0.7) 16px,rgba(160,160,160,0.6) 24px);box-shadow:inset 0 0 20px rgba(0,0,0,0.2)}
+        .shade-net-fold::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(200,200,200,0.4) 0%,rgba(140,140,140,0.5) 50%,rgba(100,100,100,0.4) 100%)}
+        .shade-net-roller{position:absolute;top:5px;width:20px;height:20px;background:radial-gradient(circle at 40% 40%,#B0B0B0,#808080);border-radius:50%;z-index:35;box-shadow:0 2px 6px rgba(0,0,0,0.4)}
+        .shade-net-roller.left{left:5px}
+        .shade-net-roller.right{right:5px}
+        .fans-row{position:absolute;top:100px;left:0;right:0;height:100px;z-index:15;display:flex;justify-content:space-around;align-items:center;padding:0 8%}
+        .fan-unit{width:80px;height:80px;position:relative}
+        .fan-body{width:100%;height:100%;background:radial-gradient(circle at 40% 40%,#E8E8E8,#B8B8B8);border-radius:50%;border:4px solid #A0A0A0;box-shadow:0 5px 15px rgba(0,0,0,0.4)}
+        .fan-rotor{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:60px;height:60px}
+        .fan-blade{position:absolute;width:6px;height:28px;background:#808080;left:50%;top:50%;margin-left:-3px;margin-top:-28px;transform-origin:center bottom;border-radius:3px}
+        .fan-blade:nth-child(1){transform:translateX(-50%) rotate(0deg)}.fan-blade:nth-child(2){transform:translateX(-50%) rotate(60deg)}.fan-blade:nth-child(3){transform:translateX(-50%) rotate(120deg)}.fan-blade:nth-child(4){transform:translateX(-50%) rotate(180deg)}.fan-blade:nth-child(5){transform:translateX(-50%) rotate(240deg)}.fan-blade:nth-child(6){transform:translateX(-50%) rotate(300deg)}
+        .fan-unit.active .fan-rotor{animation:fanSpin 1.5s linear infinite}
+        @keyframes fanSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+        .grow-lights{position:absolute;top:200px;left:0;right:0;height:150px;z-index:10;display:flex;justify-content:space-around;padding:0 6%}
+        .light-unit{width:100px;position:relative}
+        .light-mount{width:100%;height:10px;background:linear-gradient(180deg,#4A4A4A,#2A2A2A);border-radius:5px}
+        .light-arm{width:6px;height:30px;background:#606060;margin:0 auto}
+        .light-emitter{width:90px;height:15px;background:linear-gradient(180deg,#FFD700,#FFA500);border-radius:8px;margin:0 auto;box-shadow:0 0 25px rgba(255,215,0,0.7)}
+        .light-unit.active .light-emitter{background:linear-gradient(180deg,#DA70D6,#8A2BE2)}
+        .light-beam{position:absolute;top:55px;left:50%;transform:translateX(-50%);width:150px;height:400px;background:linear-gradient(180deg,rgba(138,43,226,0.7),rgba(138,43,226,0.3),rgba(138,43,226,0.1),transparent);clip-path:polygon(25% 0%,75% 0%,100% 100%,0% 100%);opacity:0;transition:opacity 0.5s}
+        .light-unit.active .light-beam{opacity:1;animation:lightPulse 2s ease-in-out infinite}
+        @keyframes lightPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+        .sprinkler-system{position:absolute;top:300px;left:50%;transform:translateX(-50%);z-index:20}
+        .sprinkler-system.moving{animation:sprinklerMove 8s ease-in-out infinite}
+        @keyframes sprinklerMove{0%,100%{left:10%}50%{left:80%}}
+        .sprinkler-pipe{width:350px;height:10px;background:linear-gradient(180deg,#5A9BD5,#3A6BA5);border-radius:5px;position:relative;display:flex;justify-content:space-around;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,0.3)}
+        .sprinkler-nozzle{position:relative;width:20px;height:20px;background:#5A9BD5;border-radius:50%;border:2px solid #4A8BC5}
+        .mist-zone{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:80px;height:250px;opacity:0;transition:opacity 0.5s}
+        .mist-zone.active{opacity:1;animation:mistPulse 1.5s ease-in-out infinite}
+        @keyframes mistPulse{0%,100%{opacity:0.6}50%{opacity:1}}
+        .mist-cone{width:100%;height:100%;background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.4),rgba(255,255,255,0.05));clip-path:polygon(40% 0%,20% 100%,80% 100%)}
+        .planting-area{position:absolute;bottom:60px;left:0;right:0;z-index:5;display:flex;justify-content:center}
+        .trough{width:92%;height:70px;background:linear-gradient(180deg,#A0522D,#6B3410);border-radius:10px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.4);display:flex;justify-content:space-around;align-items:flex-end;padding:0 15px 10px}
+        .plant-hole{width:50px;height:50px;background:#3A5A5A;border-radius:50%;position:relative;display:flex;justify-content:center;align-items:flex-end}
+        .seedling{width:40px;height:120px;position:relative}
+        .seedling-stem{width:5px;height:70px;background:#228B22;margin:0 auto;border-radius:2px}
+        .seedling-leaves{position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%}
+        .leaf{width:18px;height:12px;background:#32CD32;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;position:absolute}
+        .leaf.left{left:0;transform:rotate(-30deg)}.leaf.right{right:0;transform:rotate(30deg)}
+        .ground{position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(180deg,#9B7B5A,#6B4B2A)}
+        .scene-info{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.75);color:white;padding:10px 25px;border-radius:25px;font-size:14px;display:flex;gap:40px;z-index:30;backdrop-filter:blur(5px)}
+        .control-panel-box{background:white;border-radius:10px;padding:15px;flex:1;display:flex;flex-direction:column}
+        .control-panel-box h4{color:#333;margin-bottom:12px;font-size:14px}
+        .env-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+        .env-item{background:#f8f9fa;padding:12px;border-radius:8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+        .env-label{font-size:11px;color:#666;margin-bottom:5px}
+        .env-value{font-size:20px;font-weight:bold}
+        .control-grid{display:grid;grid-template-columns:1fr;gap:8px}
+        .control-item{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#f8f9fa;border-radius:6px}
+        .control-label{font-size:12px;color:#333}
+        .switch{position:relative;display:inline-block;width:44px;height:22px}
+        .switch input{opacity:0;width:0;height:0}
+        .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.4s;border-radius:22px}
+        .slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background-color:white;transition:.4s;border-radius:50%}
+        input:checked+.slider{background-color:#667eea}
+        input:checked+.slider:before{transform:translateX(22px)}
+        .ptz-panel{background:white;border-radius:10px;padding:15px;flex:1;display:flex;flex-direction:column;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
+        .ptz-panel h3{color:#333;margin-bottom:15px;text-align:center;font-size:14px}
+        .ptz-controls{display:flex;justify-content:center;align-items:center;gap:30px;flex:1}
+        .ptz-directional{position:relative;width:120px;height:120px;background:#f8f9fa;border-radius:50%}
+        .ptz-btn{position:absolute;width:36px;height:36px;background:linear-gradient(135deg,#667eea,#4a5fc1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;box-shadow:0 2px 8px rgba(102,126,234,0.4);transition:all 0.2s}
+        .ptz-btn:hover{transform:scale(1.1)}
+        .ptz-up{top:6px;left:50%;transform:translateX(-50%)}
+        .ptz-down{bottom:6px;left:50%;transform:translateX(-50%)}
+        .ptz-left{left:6px;top:50%;transform:translateY(-50%)}
+        .ptz-right{right:6px;top:50%;transform:translateY(-50%)}
+        .ptz-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;background:#667eea;border-radius:50%}
+        .ptz-zoom{display:flex;flex-direction:column;gap:12px}
+        .ptz-zoom-btn{width:48px;height:48px;background:linear-gradient(135deg,#667eea,#4a5fc1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:bold;box-shadow:0 4px 12px rgba(102,126,234,0.4);transition:all 0.2s}
+        .ptz-zoom-btn:hover{transform:scale(1.1)}
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1><i class="fas fa-seedling"></i> 智慧农业大数据平台 - 虚拟示范大棚</h1>
+        <div class="time" id="currentTime"></div>
+    </nav>
+    
+    <div class="monitor-container">
+        <div class="top-row">
+            <div class="left-panel">
+                <div class="camera-section">
+                    <div class="camera-display" id="cameraDisplay">
+                        <div class="demo-scene" id="demoScene">
+                            <div class="steel-frame">
+                                <div class="steel-pole"></div>
+                                <div class="steel-pole"></div>
+                                <div class="steel-pole"></div>
+                                <div class="steel-pole"></div>
+                                <div class="steel-pole"></div>
+                                <div class="steel-beam"></div>
+                            </div>
+                            <div class="camera-system">
+                                <div class="bullet-camera"><div class="bullet-body"><div class="bullet-lens"></div></div><div class="bullet-label">枪型摄像机 01</div></div>
+                                <div class="dome-camera" id="domeCamera"><div class="dome-base"><div class="dome-cover"></div><div class="dome-lens" id="domeLens"></div></div><div class="dome-label">球型摄像机</div></div>
+                                <div class="bullet-camera"><div class="bullet-body"><div class="bullet-lens"></div></div><div class="bullet-label">枪型摄像机 02</div></div>
+                            </div>
+                            <div class="shade-net-container" id="shadeNetContainer">
+                                <div class="shade-net-roller left"></div>
+                                <div class="shade-net shade-net-left closed" id="shadeNetLeft">
+                                    <div class="shade-net-fold"></div>
+                                </div>
+                                <div class="shade-net shade-net-right closed" id="shadeNetRight">
+                                    <div class="shade-net-fold"></div>
+                                </div>
+                                <div class="shade-net-roller right"></div>
+                            </div>
+                            <div class="fans-row">
+                                <div class="fan-unit" id="fan1"><div class="fan-body"></div><div class="fan-rotor"><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div></div></div>
+                                <div class="fan-unit" id="fan2"><div class="fan-body"></div><div class="fan-rotor"><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div></div></div>
+                                <div class="fan-unit" id="fan3"><div class="fan-body"></div><div class="fan-rotor"><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div><div class="fan-blade"></div></div></div>
+                            </div>
+                            <div class="grow-lights">
+                                <div class="light-unit" id="light1"><div class="light-mount"></div><div class="light-arm"></div><div class="light-emitter"></div><div class="light-beam"></div></div>
+                                <div class="light-unit" id="light2"><div class="light-mount"></div><div class="light-arm"></div><div class="light-emitter"></div><div class="light-beam"></div></div>
+                                <div class="light-unit" id="light3"><div class="light-mount"></div><div class="light-arm"></div><div class="light-emitter"></div><div class="light-beam"></div></div>
+                                <div class="light-unit" id="light4"><div class="light-mount"></div><div class="light-arm"></div><div class="light-emitter"></div><div class="light-beam"></div></div>
+                                <div class="light-unit" id="light5"><div class="light-mount"></div><div class="light-arm"></div><div class="light-emitter"></div><div class="light-beam"></div></div>
+                            </div>
+                            <div class="sprinkler-system" id="sprinklerSystem">
+                                <div class="sprinkler-pipe">
+                                    <div class="sprinkler-nozzle"><div class="mist-zone"><div class="mist-cone"></div></div></div>
+                                    <div class="sprinkler-nozzle"><div class="mist-zone"><div class="mist-cone"></div></div></div>
+                                    <div class="sprinkler-nozzle"><div class="mist-zone"><div class="mist-cone"></div></div></div>
+                                </div>
+                            </div>
+                            <div class="planting-area">
+                                <div class="trough">
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                    <div class="plant-hole"><div class="seedling"><div class="seedling-stem"></div><div class="seedling-leaves"><div class="leaf left"></div><div class="leaf right"></div></div></div></div>
+                                </div>
+                            </div>
+                            <div class="ground"></div>
+                            <div class="scene-info"><span><i class="fas fa-seedling"></i> 水培西红柿种植区</span><span><i class="fas fa-video"></i> 实时监控中</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <div class="control-panel-box">
+                    <h4><i class="fas fa-chart-line" style="color:#28a745"></i> 环境参数</h4>
+                    <div class="env-grid">
+                        <div class="env-item"><div class="env-label">温度</div><div class="env-value" style="color:#28a745" id="envTemp">26.6°C</div></div>
+                        <div class="env-item"><div class="env-label">湿度</div><div class="env-value" style="color:#17a2b8" id="envHumidity">55%</div></div>
+                        <div class="env-item"><div class="env-label">光照</div><div class="env-value" style="color:#ffc107" id="envLight">9385 Lux</div></div>
+                        <div class="env-item"><div class="env-label">CO₂</div><div class="env-value" style="color:#6c757d" id="envCO2">524 ppm</div></div>
+                    </div>
+                </div>
+                
+                <div class="control-panel-box">
+                    <h4><i class="fas fa-toggle-on" style="color:#495057"></i> 本地控制</h4>
+                    <div class="control-grid">
+                        <div class="control-item"><span class="control-label"><i class="fas fa-wind"></i> 放风机</span><label class="switch"><input type="checkbox" onchange="toggleDevice('ventFan',this.checked)"><span class="slider"></span></label></div>
+                        <div class="control-item"><span class="control-label"><i class="fas fa-lightbulb"></i> 补光灯</span><label class="switch"><input type="checkbox" checked onchange="toggleDevice('growLight',this.checked)"><span class="slider"></span></label></div>
+                        <div class="control-item"><span class="control-label"><i class="fas fa-fan"></i> 循环风机</span><label class="switch"><input type="checkbox" checked onchange="toggleDevice('fan',this.checked)"><span class="slider"></span></label></div>
+                        <div class="control-item"><span class="control-label"><i class="fas fa-shower"></i> 喷灌系统</span><label class="switch"><input type="checkbox" checked onchange="toggleDevice('sprinkler',this.checked)"><span class="slider"></span></label></div>
+                    </div>
+                </div>
+                
+                <div class="ptz-panel">
+                    <h3><i class="fas fa-video" style="color:#667eea"></i> 球型摄像头云台控制</h3>
+                    <div class="ptz-controls">
+                        <div class="ptz-directional">
+                            <div class="ptz-btn ptz-up" onclick="moveDome('up')">▲</div>
+                            <div class="ptz-btn ptz-down" onclick="moveDome('down')">▼</div>
+                            <div class="ptz-btn ptz-left" onclick="moveDome('left')">◀</div>
+                            <div class="ptz-btn ptz-right" onclick="moveDome('right')">▶</div>
+                            <div class="ptz-center"></div>
+                        </div>
+                        <div class="ptz-zoom">
+                            <div class="ptz-zoom-btn" onclick="zoomIn()">+</div>
+                            <div class="ptz-zoom-btn" onclick="zoomOut()">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-panel-box" id="aiStrategyPanel" style="background:#f0f8ff;border-left:4px solid #667eea;margin:10px 10px 0 0">
+            <h4 style="color:#667eea"><i class="fas fa-brain"></i> 智能策略AI</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+                <span style="font-size:12px;color:#495057"><i class="fas fa-robot"></i> AI智能控制</span>
+                <label class="switch"><input type="checkbox" id="aiToggle" onchange="toggleAIMode(this.checked)"><span class="slider"></span></label>
+            </div>
+            <div id="aiStatusText" style="font-size:11px;color:#6c757d;margin-top:8px">💡 开启后，AI将自动控制设备</div>
+        </div>
+        
+        <button class="back-btn" onclick="goBack()" style="width:fit-content;margin:10px 10px 10px 0"><i class="fas fa-arrow-left"></i> 返回项目列表</button>
+    </div>
+    
+    <script>
+        function initClock() {
+            function updateTime() {
+                const now = new Date();
+                document.getElementById('currentTime').textContent = now.toLocaleString('zh-CN', {
+                    year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'
+                });
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+        }
+        
+        let domeRotationX = 0, domeRotationY = 0;
+        function moveDome(dir) {
+            const lens = document.getElementById('domeLens');
+            if(!lens) return;
+            switch(dir) {
+                case 'up': domeRotationX -= 30; break;
+                case 'down': domeRotationX += 30; break;
+                case 'left': domeRotationY -= 30; break;
+                case 'right': domeRotationY += 30; break;
+            }
+            lens.style.transform = 'translateX(-50%) rotateX('+domeRotationX+'deg) rotateY('+domeRotationY+'deg)';
+        }
+        
+        function zoomIn() { console.log('放大'); }
+        function zoomOut() { console.log('缩小'); }
+        
+        function toggleDevice(name, state) {
+            if(name === 'ventFan') {
+                // 遮阳网动画：关闭状态是伸开的，打开状态是堆叠在两头
+                const leftNet = document.getElementById('shadeNetLeft');
+                const rightNet = document.getElementById('shadeNetRight');
+                if(leftNet && rightNet) {
+                    if(state) {
+                        // 打开：遮阳网收缩到两边
+                        leftNet.classList.remove('closed');
+                        leftNet.classList.add('open');
+                        rightNet.classList.remove('closed');
+                        rightNet.classList.add('open');
+                    } else {
+                        // 关闭：遮阳网伸开覆盖
+                        leftNet.classList.remove('open');
+                        leftNet.classList.add('closed');
+                        rightNet.classList.remove('open');
+                        rightNet.classList.add('closed');
+                    }
+                }
+                // 开启放风机后整个界面颜色变亮
+                const scene = document.getElementById('demoScene');
+                if(scene) {
+                    if(state) {
+                        scene.classList.add('vent-active');
+                    } else {
+                        scene.classList.remove('vent-active');
+                    }
+                }
+            } else if(name === 'growLight') {
+                document.querySelectorAll('.light-unit').forEach(u => u.classList.toggle('active', state));
+            } else if(name === 'fan') {
+                document.querySelectorAll('.fan-unit').forEach(f => f.classList.toggle('active', state));
+            } else if(name === 'sprinkler') {
+                document.querySelectorAll('.mist-zone').forEach(z => z.classList.toggle('active', state));
+                // 喷灌系统往复运动与开关状态同步
+                const sprinkler = document.getElementById('sprinklerSystem');
+                if(sprinkler) {
+                    if(state) {
+                        sprinkler.classList.add('moving');
+                    } else {
+                        sprinkler.classList.remove('moving');
+                    }
+                }
+            }
+        }
+        
+        function toggleAIMode(e) {
+            const t = document.getElementById('aiStatusText');
+            if(e) {
+                t.innerHTML = '✅ AI智能控制已开启<br>正在监控环境参数并自动调节设备...';
+                t.style.color = '#28a745';
+            } else {
+                t.innerHTML = '💡 开启后，AI将自动控制设备';
+                t.style.color = '#6c757d';
+            }
+        }
+        
+        function goBack() {
+            window.location.href = 'project.html?id=1';
+        }
+        
+        function updateEnvData() {
+            document.getElementById('envTemp').innerText = (20 + Math.random() * 15).toFixed(1) + '°C';
+            document.getElementById('envHumidity').innerText = (50 + Math.random() * 30).toFixed(0) + '%';
+            document.getElementById('envLight').innerText = Math.floor(2000 + Math.random() * 8000) + ' Lux';
+            document.getElementById('envCO2').innerText = Math.floor(350 + Math.random() * 200) + ' ppm';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initClock();
+            updateEnvData();
+            setInterval(updateEnvData, 5000);
+            
+            // 默认开启所有设备动画
+            setTimeout(() => {
+                document.querySelectorAll('.fan-unit').forEach(f => f.classList.add('active'));
+                document.querySelectorAll('.light-unit').forEach(u => u.classList.add('active'));
+                document.querySelectorAll('.mist-zone').forEach(z => z.classList.add('active'));
+                
+                // 启动喷灌系统往复运动
+                const sprinkler = document.getElementById('sprinklerSystem');
+                if(sprinkler) {
+                    sprinkler.classList.add('moving');
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

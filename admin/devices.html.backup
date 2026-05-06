@@ -1,0 +1,229 @@
+﻿    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+        const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        let projects = [];
+        let greenhouses = [];
+        let currentGreenhouseId = null;
+        
+        async function checkAuth() {
+            const { data: { session } } = await authClient.auth.getSession();
+            if (!session) {
+                console.log('未登录，跳转到登录页');
+                window.location.href = 'login.html';
+            } else {
+                console.log('已登录');
+            }
+        }
+        
+        async function loadProjects() {
+            console.log('加载项目列表...');
+            const { data, error } = await authClient.from('projects').select('*').order('id');
+            if (error) {
+                console.error('加载项目失败:', error);
+                return;
+            }
+            projects = data || [];
+            console.log('项目数量:', projects.length);
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const greenhouseId = urlParams.get('greenhouseId');
+            
+            if (greenhouseId && !currentGreenhouseId) {
+                currentGreenhouseId = greenhouseId;
+                await loadGreenhouses();
+            }
+        }
+        
+        async function loadGreenhouses(projectId = null) {
+            console.log('加载大棚列表...');
+            
+            if (currentGreenhouseId) {
+                const { data, error } = await authClient.from('greenhouses').select('*, projects(name)').eq('id', currentGreenhouseId).single();
+                if (error) {
+                    console.error('加载大棚失败:', error);
+                    return;
+                }
+                greenhouses = [data];
+                document.getElementById('greenhouseSelect').innerHTML = `<option value="${data.id}">${data.name}</option>`;
+                document.getElementById('devGreenhouse').innerHTML = `<option value="${data.id}">${data.name}</option>`;
+                loadDevices();
+                return;
+            }
+            
+            const select = document.getElementById('projectSelect');
+            if (!select) return;
+            
+            select.innerHTML = '<option value="">请先选择项目</option>';
+            projects.forEach(p => {
+                select.innerHTML += `<option value="${p.id}" ${projectId == p.id ? 'selected' : ''}>${p.name}</option>`;
+            });
+            
+            if (projectId) {
+                await loadGreenhousesByProject(projectId);
+            }
+        }
+        
+        async function loadGreenhousesByProject(projectId) {
+            console.log('加载项目下的大棚...', projectId);
+            const { data, error } = await authClient.from('greenhouses').select('*').eq('project_id', projectId).order('name');
+            if (error) {
+                console.error('加载大棚失败:', error);
+                return;
+            }
+            greenhouses = data || [];
+            
+            const ghSelect = document.getElementById('greenhouseSelect');
+            const devGhSelect = document.getElementById('devGreenhouse');
+            
+            ghSelect.innerHTML = '<option value="">请选择大棚</option>';
+            devGhSelect.innerHTML = '';
+            
+            greenhouses.forEach(gh => {
+                ghSelect.innerHTML += `<option value="${gh.id}">${gh.name}</option>`;
+                devGhSelect.innerHTML += `<option value="${gh.id}">${gh.name}</option>`;
+            });
+        }
+        
+        function onProjectChange() {
+            const projectId = document.getElementById('projectSelect').value;
+            if (projectId) {
+                loadGreenhousesByProject(projectId);
+            }
+        }
+        
+        function onGreenhouseChange() {
+            const greenhouseId = document.getElementById('greenhouseSelect').value;
+            if (greenhouseId) {
+                currentGreenhouseId = greenhouseId;
+                loadDevices();
+            }
+        }
+        
+        async function loadDevices() {
+            if (!currentGreenhouseId) {
+                document.getElementById('deviceList').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">请先选择大棚</td></tr>';
+                return;
+            }
+            
+            console.log('加载设备列表...', currentGreenhouseId);
+            const { data, error } = await authClient.from('devices').select('*').eq('greenhouse_id', currentGreenhouseId).order('name');
+            
+            if (error) {
+                console.error('加载设备失败:', error);
+                document.getElementById('deviceList').innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">加载失败</td></tr>';
+                return;
+            }
+            
+            const devices = data || [];
+            console.log('设备数量:', devices.length);
+            
+            if (devices.length === 0) {
+                document.getElementById('deviceList').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无设备，点击"添加设备"创建</td></tr>';
+                return;
+            }
+            
+            const typeNames = {
+                'camera_bullet': '枪型摄像机',
+                'camera_dome': '网络球机',
+                'iot_terminal': '物联网终端',
+                'sensor_temp_humidity': '空气温湿度传感器',
+                'sensor_soil_temp': '土壤温度传感器',
+                'sensor_soil_humidity': '土壤湿度传感器',
+                'sensor_co2': '二氧化碳传感器'
+            };
+            
+            document.getElementById('deviceList').innerHTML = devices.map(dev => `
+                <tr>
+                    <td>${dev.name || '-'}</td>
+                    <td>${typeNames[dev.type] || dev.type || '-'}</td>
+                    <td>${dev.address_code || '-'}</td>
+                    <td><span style="color:${dev.status === 'online' ? '#28a745' : '#dc3545'}">${dev.status === 'online' ? '在线' : '离线'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editDevice('${dev.id}')"><i class="fas fa-edit"></i> 编辑</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteDevice('${dev.id}')"><i class="fas fa-trash"></i> 删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function showAddModal() {
+            if (!currentGreenhouseId) {
+                alert('请先选择大棚');
+                return;
+            }
+            document.getElementById('modalTitle').textContent = '添加设备';
+            document.getElementById('deviceForm').reset();
+            document.getElementById('deviceId').value = '';
+            document.getElementById('devGreenhouse').value = currentGreenhouseId;
+            document.getElementById('addModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+        
+        async function editDevice(id) {
+            const { data, error } = await authClient.from('devices').select('*').eq('id', id).single();
+            if (error) {
+                alert('加载设备失败: ' + error.message);
+                return;
+            }
+            document.getElementById('modalTitle').textContent = '编辑设备';
+            document.getElementById('deviceId').value = data.id;
+            document.getElementById('devName').value = data.name || '';
+            document.getElementById('devType').value = data.type || '';
+            document.getElementById('devAddress').value = data.address_code || '';
+            document.getElementById('devGreenhouse').value = data.greenhouse_id;
+            document.getElementById('addModal').style.display = 'block';
+        }
+        
+        document.getElementById('deviceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('deviceId').value;
+            const deviceData = {
+                name: document.getElementById('devName').value,
+                type: document.getElementById('devType').value,
+                address_code: document.getElementById('devAddress').value,
+                greenhouse_id: parseInt(document.getElementById('devGreenhouse').value),
+                status: 'offline'
+            };
+            
+            let result;
+            if (id) {
+                result = await authClient.from('devices').update(deviceData).eq('id', id);
+            } else {
+                result = await authClient.from('devices').insert([deviceData]);
+            }
+            
+            if (result.error) {
+                alert('保存失败: ' + result.error.message);
+                return;
+            }
+            
+            alert(id ? '更新成功' : '添加成功');
+            closeModal();
+            loadDevices();
+        });
+        
+        async function deleteDevice(id) {
+            if (!confirm('确定要删除这个设备吗？')) return;
+            const { error } = await authClient.from('devices').delete().eq('id', id);
+            if (error) {
+                alert('删除失败: ' + error.message);
+                return;
+            }
+            alert('删除成功');
+            loadDevices();
+        }
+        
+        async function logout() {
+            await authClient.auth.signOut();
+            window.location.href = 'login.html';
+        }
+        
+        checkAuth();
+        loadProjects();
+    </script>

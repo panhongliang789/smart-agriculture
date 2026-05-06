@@ -1,0 +1,279 @@
+﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设备管理 - 智慧农业后台</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 0; background: #f5f7fa; }
+        .admin-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-nav { display: flex; gap: 20px; }
+        .admin-nav a { color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; }
+        .admin-nav a.active { background: rgba(255,255,255,0.3); }
+        .admin-container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 20px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .selector-row { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; flex-wrap: wrap; }
+        .selector-row select { padding: 10px; border: 2px solid #667eea; border-radius: 6px; min-width: 200px; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 12px; border-bottom: 1px solid #e0e0e0; text-align: left; }
+        .data-table th { background: #f8f9fa; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 12px; width: 90%; max-width: 600px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .logout-btn { background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+        .empty-state { text-align: center; padding: 40px; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1><i class="fas fa-seedling"></i> 智慧农业后台管理</h1>
+        <div class="admin-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> 首页</a>
+            <a href="projects.html"><i class="fas fa-map-marker-alt"></i> 项目管理</a>
+            <a href="greenhouses.html"><i class="fas fa-warehouse"></i> 大棚管理</a>
+            <a href="devices.html" class="active"><i class="fas fa-cogs"></i> 设备管理</a>
+            <a href="weather.html"><i class="fas fa-cloud-sun"></i> 气象站管理</a>
+            <a href="ai-strategy.html"><i class="fas fa-brain"></i> AI策略管理</a>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出</button>
+        </div>
+    </div>
+    
+    <div class="admin-container">
+        <div class="card">
+            <h2><i class="fas fa-cogs"></i> 设备管理</h2>
+            <p style="color: #666;">管理大棚内的所有设备</p>
+            
+            <div class="selector-row">
+                <label>选择项目：</label>
+                <select id="projectSelect" onchange="onProjectChange()">
+                    <option value="">请先选择项目</option>
+                </select>
+                
+                <label>选择大棚：</label>
+                <select id="greenhouseSelect" onchange="loadDevices()">
+                    <option value="">请先选择项目</option>
+                </select>
+                
+                <button class="btn btn-primary" onclick="showAddModal()" id="addBtn" disabled>
+                    <i class="fas fa-plus"></i> 添加设备
+                </button>
+            </div>
+            
+            <table class="data-table" id="deviceTable">
+                <thead>
+                    <tr>
+                        <th>设备名称</th>
+                        <th>设备类型</th>
+                        <th>物联网终端ID</th>
+                        <th>地址码</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="deviceList"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">添加设备</h3>
+            <form id="deviceForm">
+                <input type="hidden" id="deviceId">
+                <div class="form-group">
+                    <label>设备名称</label>
+                    <input type="text" id="devName" placeholder="如：枪型摄像机01" required>
+                </div>
+                <div class="form-group">
+                    <label>设备类型</label>
+                    <select id="devType" required>
+                        <option value="camera_bullet">枪型摄像机</option>
+                        <option value="camera_dome">网络球机</option>
+                        <option value="iot_terminal">物联网终端</option>
+                        <option value="sensor_temp_humidity">空气温湿度传感器</option>
+                        <option value="sensor_soil_temp">土壤温度传感器</option>
+                        <option value="sensor_soil_humidity">土壤湿度传感器</option>
+                        <option value="sensor_co2">二氧化碳传感器</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>物联网终端ID（唯一）</label>
+                    <input type="text" id="devTerminalId" placeholder="如：IOT_001">
+                </div>
+                <div class="form-group">
+                    <label>地址码</label>
+                    <input type="text" id="devAddress" placeholder="如：ADDR_001">
+                </div>
+                <div class="form-group">
+                    <label>所属大棚</label>
+                    <select id="devGreenhouse" required></select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+        const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        let projects = [];
+        let greenhouses = [];
+        
+        async function checkAuth() {
+            const { data } = await authClient.auth.getSession();
+            if (!data.session) {
+                window.location.href = 'login.html';
+            }
+        }
+        
+        async function loadProjects() {
+            const { data } = await authClient.from('projects').select('*').order('id');
+            if (data) {
+                projects = data;
+                const select = document.getElementById('projectSelect');
+                select.innerHTML = '<option value="">请选择项目</option>';
+                projects.forEach(p => {
+                    select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                });
+            }
+        }
+        
+        async function onProjectChange() {
+            const projectId = document.getElementById('projectSelect').value;
+            if (!projectId) return;
+            
+            const { data } = await authClient.from('greenhouses').select('*').eq('project_id', projectId).order('id');
+            greenhouses = data || [];
+            
+            const ghSelect = document.getElementById('greenhouseSelect');
+            const devGhSelect = document.getElementById('devGreenhouse');
+            ghSelect.innerHTML = '<option value="">请选择大棚</option>';
+            devGhSelect.innerHTML = '';
+            
+            greenhouses.forEach(gh => {
+                ghSelect.innerHTML += `<option value="${gh.id}">${gh.name}</option>`;
+                devGhSelect.innerHTML += `<option value="${gh.id}">${gh.name}</option>`;
+            });
+            
+            document.getElementById('addBtn').disabled = false;
+        }
+        
+        async function loadDevices() {
+            const greenhouseId = document.getElementById('greenhouseSelect').value;
+            if (!greenhouseId) {
+                document.getElementById('deviceList').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">请先选择大棚</td></tr>';
+                return;
+            }
+            
+            const { data } = await authClient.from('devices').select('*').eq('greenhouse_id', greenhouseId);
+            
+            const tbody = document.getElementById('deviceList');
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无设备数据</td></tr>';
+                return;
+            }
+            
+            const typeNames = {
+                'camera_bullet': '枪型摄像机',
+                'camera_dome': '网络球机',
+                'iot_terminal': '物联网终端',
+                'sensor_temp_humidity': '空气温湿度传感器',
+                'sensor_soil_temp': '土壤温度传感器',
+                'sensor_soil_humidity': '土壤湿度传感器',
+                'sensor_co2': '二氧化碳传感器'
+            };
+            
+            tbody.innerHTML = data.map(dev => `
+                <tr>
+                    <td>${dev.name}</td>
+                    <td>${typeNames[dev.type] || dev.type}</td>
+                    <td>${dev.terminal_id || '-'}</td>
+                    <td>${dev.address_code || '-'}</td>
+                    <td><span style="color:${dev.status === 'online' ? '#28a745' : '#dc3545'}">${dev.status === 'online' ? '在线' : '离线'}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="editDevice(${dev.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteDevice(${dev.id})">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function showAddModal() {
+            document.getElementById('modalTitle').textContent = '添加设备';
+            document.getElementById('deviceForm').reset();
+            document.getElementById('deviceId').value = '';
+            document.getElementById('addModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('addModal').classList.remove('active');
+        }
+        
+        async function editDevice(id) {
+            const { data } = await authClient.from('devices').select('*').eq('id', id).single();
+            if (data) {
+                document.getElementById('modalTitle').textContent = '编辑设备';
+                document.getElementById('deviceId').value = data.id;
+                document.getElementById('devName').value = data.name;
+                document.getElementById('devType').value = data.type;
+                document.getElementById('devTerminalId').value = data.terminal_id || '';
+                document.getElementById('devAddress').value = data.address_code || '';
+                document.getElementById('devGreenhouse').value = data.greenhouse_id;
+                document.getElementById('addModal').classList.add('active');
+            }
+        }
+        
+        document.getElementById('deviceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('deviceId').value;
+            
+            const deviceData = {
+                name: document.getElementById('devName').value,
+                type: document.getElementById('devType').value,
+                terminal_id: document.getElementById('devTerminalId').value,
+                address_code: document.getElementById('devAddress').value,
+                greenhouse_id: parseInt(document.getElementById('devGreenhouse').value),
+                status: 'offline'
+            };
+            
+            if (id) {
+                await authClient.from('devices').update(deviceData).eq('id', id);
+            } else {
+                await authClient.from('devices').insert([deviceData]);
+            }
+            
+            closeModal();
+            loadDevices();
+        });
+        
+        async function deleteDevice(id) {
+            if (confirm('确定要删除这个设备吗？')) {
+                await authClient.from('devices').delete().eq('id', id);
+                loadDevices();
+            }
+        }
+        
+        async function logout() {
+            await authClient.auth.signOut();
+            window.location.href = 'login.html';
+        }
+        
+        checkAuth();
+        loadProjects();
+    </script>
+</body>
+</html>

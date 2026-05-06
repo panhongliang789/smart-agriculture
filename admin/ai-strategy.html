@@ -1,0 +1,246 @@
+﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI策略管理 - 智慧农业后台</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 0; background: #f5f7fa; }
+        .admin-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-nav { display: flex; gap: 20px; }
+        .admin-nav a { color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; }
+        .admin-nav a.active { background: rgba(255,255,255,0.3); }
+        .admin-container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 20px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .selector-row { display: flex; gap: 15px; margin-bottom: 20px; align-items: center; }
+        .selector-row select { padding: 10px; border: 2px solid #667eea; border-radius: 6px; min-width: 200px; }
+        .strategy-card { border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+        .strategy-card h4 { margin: 0 0 15px 0; color: #667eea; }
+        .threshold-row { display: flex; gap: 15px; margin-bottom: 10px; align-items: center; }
+        .threshold-row label { min-width: 120px; }
+        .threshold-row input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 100px; }
+        .action-item { padding: 10px; background: #f8f9fa; border-radius: 6px; margin-bottom: 8px; }
+        .logout-btn { background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <h1><i class="fas fa-seedling"></i> 智慧农业后台管理</h1>
+        <div class="admin-nav">
+            <a href="dashboard.html"><i class="fas fa-home"></i> 首页</a>
+            <a href="projects.html"><i class="fas fa-map-marker-alt"></i> 项目管理</a>
+            <a href="greenhouses.html"><i class="fas fa-warehouse"></i> 大棚管理</a>
+            <a href="devices.html"><i class="fas fa-cogs"></i> 设备管理</a>
+            <a href="weather.html"><i class="fas fa-cloud-sun"></i> 气象站管理</a>
+            <a href="ai-strategy.html" class="active"><i class="fas fa-brain"></i> AI策略管理</a>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出</button>
+        </div>
+    </div>
+    
+    <div class="admin-container">
+        <div class="card">
+            <h2><i class="fas fa-brain"></i> AI策略管理</h2>
+            <p style="color: #666;">配置大棚自动化控制策略和阈值</p>
+            
+            <div class="selector-row">
+                <label>选择项目：</label>
+                <select id="projectSelect" onchange="onProjectChange()">
+                    <option value="">请选择项目</option>
+                </select>
+                
+                <label>选择大棚：</label>
+                <select id="greenhouseSelect" onchange="loadStrategies()">
+                    <option value="">请选择大棚</option>
+                </select>
+            </div>
+            
+            <div id="strategyContainer">
+                <div class="strategy-card">
+                    <h4><i class="fas fa-thermometer-half"></i> 温度控制策略</h4>
+                    <div class="threshold-row">
+                        <label>高温阈值(°C):</label>
+                        <input type="number" id="tempHigh" value="35" step="0.1">
+                        <span>超过此温度开启风机</span>
+                    </div>
+                    <div class="threshold-row">
+                        <label>低温阈值(°C):</label>
+                        <input type="number" id="tempLow" value="15" step="0.1">
+                        <span>低于此温度关闭风机</span>
+                    </div>
+                    <div class="action-item">
+                        <strong>自动动作：</strong>温度过高时开启循环风机，温度过低时关闭风机
+                    </div>
+                </div>
+                
+                <div class="strategy-card">
+                    <h4><i class="fas fa-lightbulb"></i> 光照控制策略</h4>
+                    <div class="threshold-row">
+                        <label>低光照阈值(lux):</label>
+                        <input type="number" id="lightLow" value="5000" step="100">
+                        <span>低于此光照开启补光灯</span>
+                    </div>
+                    <div class="action-item">
+                        <strong>自动动作：</strong>光照不足时开启补光灯，光照充足时关闭补光灯
+                    </div>
+                </div>
+                
+                <div class="strategy-card">
+                    <h4><i class="fas fa-tint"></i> 土壤湿度控制策略</h4>
+                    <div class="threshold-row">
+                        <label>低湿度阈值(%):</label>
+                        <input type="number" id="humidityLow" value="40" step="1">
+                        <span>低于此湿度开启喷灌</span>
+                    </div>
+                    <div class="threshold-row">
+                        <label>高湿度阈值(%):</label>
+                        <input type="number" id="humidityHigh" value="80" step="1">
+                        <span>高于此湿度关闭喷灌</span>
+                    </div>
+                    <div class="action-item">
+                        <strong>自动动作：</strong>土壤湿度不足时开启喷灌系统，湿度达标时关闭喷灌
+                    </div>
+                </div>
+                
+                <div class="strategy-card">
+                    <h4><i class="fas fa-wind"></i> CO2浓度控制策略</h4>
+                    <div class="threshold-row">
+                        <label>低CO2阈值(ppm):</label>
+                        <input type="number" id="co2Low" value="400" step="10">
+                        <span>低于此浓度开启通风</span>
+                    </div>
+                    <div class="action-item">
+                        <strong>自动动作：</strong>CO2浓度过低时开启通风设备
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" onclick="saveStrategies()" style="margin-top: 20px;">
+                    <i class="fas fa-save"></i> 保存策略
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+        const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        let projects = [];
+        let greenhouses = [];
+        
+        async function checkAuth() {
+            const { data } = await authClient.auth.getSession();
+            if (!data.session) {
+                window.location.href = 'login.html';
+            }
+        }
+        
+        async function loadProjects() {
+            const { data } = await authClient.from('projects').select('*').order('id');
+            if (data) {
+                projects = data;
+                const select = document.getElementById('projectSelect');
+                select.innerHTML = '<option value="">请选择项目</option>';
+                projects.forEach(p => {
+                    select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+                });
+            }
+        }
+        
+        async function onProjectChange() {
+            const projectId = document.getElementById('projectSelect').value;
+            if (!projectId) return;
+            
+            const { data } = await authClient.from('greenhouses').select('*').eq('project_id', projectId).order('id');
+            greenhouses = data || [];
+            
+            const select = document.getElementById('greenhouseSelect');
+            select.innerHTML = '<option value="">请选择大棚</option>';
+            greenhouses.forEach(gh => {
+                select.innerHTML += `<option value="${gh.id}">${gh.name}</option>`;
+            });
+        }
+        
+        async function loadStrategies() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('strategyTable').style.display = 'none';
+            
+            try {
+                var result = await authClient.from('ai_strategies').select('*').order('created_at', { ascending: false });
+                
+                document.getElementById('loading').style.display = 'none';
+                
+                if (result.error) {
+                    console.warn('AI策略表可能不存在:', result.error.message);
+                    document.getElementById('emptyState').style.display = 'block';
+                    document.getElementById('emptyState').innerHTML = '<i class="fas fa-info-circle"></i><p>AI策略功能暂未启用（需要管理员配置数据库）</p>';
+                    return;
+                }
+                
+                var strategies = result.data || [];
+                if (strategies.length === 0) {
+                    document.getElementById('emptyState').style.display = 'block';
+                    return;
+                }
+                
+                document.getElementById('strategyTable').style.display = 'table';
+                renderStrategies(strategies);
+            } catch (err) {
+                console.error('加载AI策略异常:', err);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'block';
+                document.getElementById('emptyState').innerHTML = '<i class="fas fa-exclamation-triangle"></i><p>加载失败，请联系管理员</p>';
+            }
+        }
+        
+        async function saveStrategies() {
+            const greenhouseId = document.getElementById('greenhouseSelect').value;
+            if (!greenhouseId) {
+                alert('请先选择大棚');
+                return;
+            }
+            
+            const config = {
+                temp_high: parseFloat(document.getElementById('tempHigh').value),
+                temp_low: parseFloat(document.getElementById('tempLow').value),
+                light_low: parseFloat(document.getElementById('lightLow').value),
+                humidity_low: parseFloat(document.getElementById('humidityLow').value),
+                humidity_high: parseFloat(document.getElementById('humidityHigh').value),
+                co2_low: parseFloat(document.getElementById('co2Low').value)
+            };
+            
+            const strategyData = {
+                greenhouse_id: parseInt(greenhouseId),
+                config: JSON.stringify(config),
+                enabled: true
+            };
+            
+            const { data: existing } = await authClient.from('ai_strategies').select('id').eq('greenhouse_id', greenhouseId).single();
+            
+            if (existing) {
+                await authClient.from('ai_strategies').update(strategyData).eq('id', existing.id);
+            } else {
+                await authClient.from('ai_strategies').insert([strategyData]);
+            }
+            
+            alert('策略保存成功！');
+        }
+        
+        async function logout() {
+            await authClient.auth.signOut();
+            window.location.href = 'login.html';
+        }
+        
+        checkAuth();
+        loadProjects();
+    </script>
+</body>
+</html>

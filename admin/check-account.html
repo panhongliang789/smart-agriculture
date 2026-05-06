@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>检查 Supabase 账号信息</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin: 0 0 30px 0;
+            text-align: center;
+            font-size: 28px;
+        }
+        .info-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        .info-card h3 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+            font-size: 16px;
+        }
+        .info-card p {
+            margin: 5px 0;
+            color: #555;
+            line-height: 1.6;
+        }
+        .info-card .value {
+            font-weight: bold;
+            color: #333;
+            word-break: break-all;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .section {
+            margin: 20px 0;
+        }
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-user-circle"></i> Supabase 账号信息查询</h1>
+        
+        <div id="loadingSection" class="loading">
+            <div class="spinner"></div>
+            <p>正在检测账号信息...</p>
+        </div>
+
+        <div id="resultSection" style="display: none;">
+            <!-- 连接状态 -->
+            <div class="section">
+                <div class="info-card">
+                    <h3><i class="fas fa-plug"></i> 连接状态</h3>
+                    <div id="connectionStatus"></div>
+                </div>
+            </div>
+
+            <!-- 当前用户信息 -->
+            <div class="section">
+                <div class="info-card">
+                    <h3><i class="fas fa-user"></i> 当前登录用户</h3>
+                    <div id="userInfo"></div>
+                </div>
+            </div>
+
+            <!-- Supabase 项目信息 -->
+            <div class="section">
+                <div class="info-card">
+                    <h3><i class="fas fa-database"></i> Supabase 项目信息</h3>
+                    <div id="projectInfo"></div>
+                </div>
+            </div>
+
+            <!-- 数据库表统计 -->
+            <div class="section">
+                <div class="info-card">
+                    <h3><i class="fas fa-table"></i> 数据库表统计</h3>
+                    <div id="tableStats"></div>
+                </div>
+            </div>
+
+            <!-- 原始响应数据 -->
+            <div class="section">
+                <div class="info-card">
+                    <h3><i class="fas fa-code"></i> 原始响应数据</h3>
+                    <pre id="rawData">等待查询...</pre>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="refreshInfo()">
+                    <i class="fas fa-sync-alt"></i> 刷新信息
+                </button>
+                <button class="btn" onclick="testLogin()" style="background: #28a745;">
+                    <i class="fas fa-sign-in-alt"></i> 测试登录
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const SUPABASE_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+        
+        let supabaseClient;
+
+        async function init() {
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                await checkAccountInfo();
+            } catch (error) {
+                showError('初始化失败: ' + error.message);
+            }
+        }
+
+        async function checkAccountInfo() {
+            showLoading();
+            
+            const result = {
+                timestamp: new Date().toISOString(),
+                supabaseUrl: SUPABASE_URL,
+                connectionTest: null,
+                currentUser: null,
+                projectInfo: null,
+                tableStats: {}
+            };
+
+            try {
+                // 1. 测试基本连接
+                console.log('测试基本连接...');
+                const { data: connData, error: connError } = await supabaseClient
+                    .from('projects')
+                    .select('*')
+                    .limit(1);
+                
+                result.connectionTest = {
+                    success: !connError,
+                    error: connError ? connError.message : null,
+                    sampleData: connData
+                };
+
+                // 2. 获取当前用户会话
+                console.log('获取用户会话...');
+                const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+                
+                if (sessionError) {
+                    result.currentUser = {
+                        loggedIn: false,
+                        error: sessionError.message
+                    };
+                } else if (sessionData.session) {
+                    const user = sessionData.session.user;
+                    result.currentUser = {
+                        loggedIn: true,
+                        email: user.email,
+                        userId: user.id,
+                        createdAt: user.created_at,
+                        lastSignIn: user.last_sign_in_at,
+                        emailConfirmed: user.email_confirmed_at ? true : false,
+                        phone: user.phone || '未绑定',
+                        provider: user.app_metadata?.provider || 'email'
+                    };
+                } else {
+                    result.currentUser = {
+                        loggedIn: false,
+                        message: '未登录（使用匿名访问）'
+                    };
+                }
+
+                // 3. 获取项目信息（从 URL 推断）
+                const projectId = SUPABASE_URL.match(/https:\/\/([^.]+)/)?.[1];
+                result.projectInfo = {
+                    projectId: projectId,
+                    region: SUPABASE_URL.includes('.co') ? 'AWS (全球)' : '其他',
+                    apiUrl: SUPABASE_URL
+                };
+
+                // 4. 统计各表数据
+                console.log('统计表数据...');
+                const tables = ['projects', 'greenhouses', 'devices', 'weather_stations', 'ai_strategies', 'crops'];
+                
+                for (const table of tables) {
+                    try {
+                        const { count, error } = await supabaseClient
+                            .from(table)
+                            .select('*', { count: 'exact', head: true });
+                        
+                        result.tableStats[table] = {
+                            exists: !error || !error.message.includes('relation'),
+                            count: count || 0,
+                            error: error ? error.message : null
+                        };
+                    } catch (err) {
+                        result.tableStats[table] = {
+                            exists: false,
+                            count: 0,
+                            error: err.message
+                        };
+                    }
+                }
+
+                // 显示结果
+                displayResults(result);
+                
+            } catch (error) {
+                showError('查询失败: ' + error.message);
+                console.error('完整错误:', error);
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+
+            // 连接状态
+            const connStatus = data.connectionTest.success 
+                ? '<span class="status-badge status-success">✓ 连接成功</span>'
+                : `<span class="status-badge status-error">✗ 连接失败: ${data.connectionTest.error}</span>`;
+            document.getElementById('connectionStatus').innerHTML = `
+                <p>${connStatus}</p>
+                <p>Supabase URL: <span class="value">${data.supabaseUrl}</span></p>
+            `;
+
+            // 用户信息
+            const user = data.currentUser;
+            let userInfoHtml = '';
+            if (user.loggedIn) {
+                userInfoHtml = `
+                    <span class="status-badge status-success">✓ 已登录</span>
+                    <p><strong>邮箱:</strong> <span class="value">${user.email}</span></p>
+                    <p><strong>用户ID:</strong> <span class="value">${user.userId}</span></p>
+                    <p><strong>创建时间:</strong> ${new Date(user.createdAt).toLocaleString('zh-CN')}</p>
+                    <p><strong>最后登录:</strong> ${user.lastSignIn ? new Date(user.lastSignIn).toLocaleString('zh-CN') : '未知'}</p>
+                    <p><strong>邮箱验证:</strong> ${user.emailConfirmed ? '✓ 已验证' : '✗ 未验证'}</p>
+                    <p><strong>手机:</strong> ${user.phone}</p>
+                    <p><strong>登录方式:</strong> ${user.provider}</p>
+                `;
+            } else {
+                userInfoHtml = `
+                    <span class="status-badge status-warning">⚠ ${user.message || '未登录'}</span>
+                    <p style="color: #856404; margin-top: 10px;">
+                        当前使用匿名密钥（anon key）访问，无需登录即可读取公开数据。<br>
+                        如需查看具体账号信息，请使用邮箱和密码登录。
+                    </p>
+                `;
+            }
+            document.getElementById('userInfo').innerHTML = userInfoHtml;
+
+            // 项目信息
+            document.getElementById('projectInfo').innerHTML = `
+                <p><strong>项目ID:</strong> <span class="value">${data.projectInfo.projectId}</span></p>
+                <p><strong>区域:</strong> ${data.projectInfo.region}</p>
+                <p><strong>API地址:</strong> <span class="value">${data.projectInfo.apiUrl}</span></p>
+                <p style="margin-top: 10px; color: #666; font-size: 14px;">
+                    💡 提示: Supabase 项目ID通常对应创建者的邮箱前缀或自定义名称
+                </p>
+            `;
+
+            // 表统计
+            let tableHtml = '<table style="width: 100%; border-collapse: collapse;">';
+            tableHtml += '<tr style="background: #667eea; color: white;"><th style="padding: 10px; text-align: left;">表名</th><th style="padding: 10px;">状态</th><th style="padding: 10px;">记录数</th></tr>';
+            
+            for (const [tableName, stats] of Object.entries(data.tableStats)) {
+                const statusIcon = stats.exists ? '✓' : '✗';
+                const statusClass = stats.exists ? 'status-success' : 'status-error';
+                tableHtml += `
+                    <tr style="border-bottom: 1px solid #e0e0e0;">
+                        <td style="padding: 10px;"><strong>${tableName}</strong></td>
+                        <td style="padding: 10px; text-align: center;">
+                            <span class="status-badge ${statusClass}" style="font-size: 12px;">${statusIcon} ${stats.exists ? '存在' : '不存在'}</span>
+                        </td>
+                        <td style="padding: 10px; text-align: center;">${stats.count}</td>
+                    </tr>
+                `;
+            }
+            tableHtml += '</table>';
+            document.getElementById('tableStats').innerHTML = tableHtml;
+
+            // 原始数据
+            document.getElementById('rawData').textContent = JSON.stringify(data, null, 2);
+        }
+
+        function showLoading() {
+            document.getElementById('loadingSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+            document.getElementById('userInfo').innerHTML = `
+                <span class="status-badge status-error">✗ 错误</span>
+                <p style="color: #721c24;">${message}</p>
+            `;
+        }
+
+        async function refreshInfo() {
+            await checkAccountInfo();
+        }
+
+        function testLogin() {
+            window.location.href = 'login.html?redirect=check-account.html';
+        }
+
+        // 页面加载时自动执行
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

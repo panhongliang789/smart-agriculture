@@ -1,62 +1,42 @@
-// 智慧农业大数据平台 - 项目详情页逻辑
+// 项目详情页逻辑
 
-// 项目数据（与首页保持一致）
-const projects = [
-    {
-        id: 1,
-        name: "北京顺义智慧农业示范园",
-        lng: 116.654839,
-        lat: 40.130367,
-        address: "北京市顺义区",
-        greenhouses: 100
-    },
-    {
-        id: 2,
-        name: "通州现代农业科技园",
-        lng: 116.656527,
-        lat: 39.909736,
-        address: "北京市通州区",
-        greenhouses: 80
-    },
-    {
-        id: 3,
-        name: "大兴生态种植基地",
-        lng: 116.338767,
-        lat: 39.726562,
-        address: "北京市大兴区",
-        greenhouses: 60
-    },
-    {
-        id: 4,
-        name: "昌平有机农场",
-        lng: 116.231331,
-        lat: 40.220593,
-        address: "北京市昌平区",
-        greenhouses: 50
-    },
-    {
-        id: 5,
-        name: "房山绿色蔬菜基地",
-        lng: 115.992427,
-        lat: 39.748825,
-        address: "北京市房山区",
-        greenhouses: 70
+let projectId = null;
+let projectData = null;
+let greenhouses = [];
+
+document.addEventListener('DOMContentLoaded', async function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    projectId = urlParams.get('id');
+    
+    if (!projectId) {
+        alert('项目ID不存在');
+        window.location.href = 'index.html';
+        return;
     }
-];
-
-let currentProject = null;
-let displayedCount = 0;
-const DISPLAY_LIMIT = 20; // 每次显示20个
-
-// 初始化
-document.addEventListener('DOMContentLoaded', function() {
+    
+    await loadProjectData();
     initClock();
-    loadProjectInfo();
-    initProjectWeatherData();
-    generateGreenhouseGrid();
+    initWeatherData();
+    loadGreenhouses();
 });
 
-// 时钟功能
+async function loadProjectData() {
+    projectData = await db.getProjectById(projectId);
+    
+    if (!projectData) {
+        projectData = {
+            id: projectId,
+            name: `项目${projectId}`,
+            location: '未知位置',
+            greenhouse_count: 20
+        };
+    }
+    
+    document.getElementById('projectName').textContent = projectData.name;
+    document.getElementById('projectInfo').textContent = `${projectData.location || '未知位置'} | ${projectData.greenhouse_count || 20}个大棚`;
+    document.getElementById('weatherStationName').textContent = `${projectData.name}气象站`;
+}
+
 function initClock() {
     function updateTime() {
         const now = new Date();
@@ -68,144 +48,129 @@ function initClock() {
             minute: '2-digit',
             second: '2-digit'
         });
-        document.getElementById('currentTime').textContent = timeStr;
+        const el = document.getElementById('currentTime');
+        if (el) el.textContent = timeStr;
     }
     updateTime();
     setInterval(updateTime, 1000);
 }
 
-// 加载项目信息
-function loadProjectInfo() {
-    // 从URL参数获取项目ID
-    const urlParams = new URLSearchParams(window.location.search);
-    const projectId = parseInt(urlParams.get('id')) || 1;
-
-    currentProject = projects.find(p => p.id === projectId) || projects[0];
-
-    document.getElementById('projectName').textContent = currentProject.name;
-    document.getElementById('projectInfo').innerHTML = `
-        <i class="fas fa-map-marker-alt"></i> ${currentProject.address} |
-        <i class="fas fa-warehouse"></i> 大棚数量: ${currentProject.greenhouses}个 |
-        <i class="fas fa-chart-line"></i> 在线率: ${(90 + Math.random() * 10).toFixed(1)}%
-    `;
-}
-
-// 项目详情页气象数据
-function initProjectWeatherData() {
-    // 更新园区名称标签
-    const projectIndex = (currentProject ? currentProject.id : 1) - 1;
-    updateProjectStationLabel(projectIndex);
-
-    function updateProjectWeather() {
-        const idx = (currentProject ? currentProject.id : 1) - 1;
-
-        // 温度: 不同项目有细微差异
-        const tempBase = [22, 21, 23, 20, 22][idx] || 22;
-        const temp = (tempBase + Math.random() * 6).toFixed(1);
-        // 湿度: 40-80%
+function initWeatherData() {
+    function updateWeather() {
+        const temp = (20 + Math.random() * 10).toFixed(1);
         const humidity = Math.floor(50 + Math.random() * 30);
-        // 风速: 1-8 m/s
         const windSpeed = (2 + Math.random() * 6).toFixed(1);
-        // 风向
         const windDirs = ['东北风', '东风', '东南风', '南风', '西南风', '西风', '西北风', '北风'];
         const windDir = windDirs[Math.floor(Math.random() * windDirs.length)];
-        // 降雨量: 0-5 mm
         const rainfall = (Math.random() * 3).toFixed(1);
-        // 气压: 1000-1020 hPa
-        const pressure = Math.floor(1010 + Math.random() * 10);
+        const co2 = Math.floor(400 + Math.random() * 200);
+        const light = Math.floor(10000 + Math.random() * 50000);
 
-        document.getElementById('projectTemp').textContent = temp;
-        document.getElementById('projectHumidity').textContent = humidity;
-        document.getElementById('projectWindSpeed').textContent = windSpeed;
-        document.getElementById('projectWindDir').textContent = windDir;
-        document.getElementById('projectRainfall').textContent = rainfall;
-        document.getElementById('projectPressure').textContent = pressure;
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        };
+
+        setVal('projectTemp', temp);
+        setVal('projectHumidity', humidity);
+        setVal('projectWindSpeed', windSpeed);
+        setVal('projectWindDir', windDir);
+        setVal('projectRainfall', rainfall);
+        setVal('projectCo2', co2);
+        setVal('projectLight', light);
+
+        const label = document.getElementById('projectStationLabel');
+        if (label && projectData) {
+            label.textContent = projectData.name;
+        }
     }
 
-    updateProjectWeather();
-    // 每3秒更新一次
-    setInterval(updateProjectWeather, 3000);
+    updateWeather();
+    setInterval(updateWeather, 3000);
 }
 
-// 更新项目园区名称标签
-function updateProjectStationLabel(projectIndex) {
-    const stationNames = [
-        '顺义智慧农业示范园',
-        '通州现代农业科技园',
-        '大兴生态种植基地',
-        '昌平有机农场',
-        '房山绿色蔬菜基地'
-    ];
-    const label = document.getElementById('projectStationLabel');
-    if (label && stationNames[projectIndex]) {
-        label.textContent = stationNames[projectIndex];
+async function loadGreenhouses() {
+    greenhouses = await db.getGreenhousesByProject(projectId);
+    
+    console.log(`项目 ${projectId} 的大棚数据:`, greenhouses);
+    console.log(`从数据库获取到 ${greenhouses.length} 个大棚`);
+    
+    // 检查是否是搜途示范项目
+    const isStProject = projectData && projectData.name === '搜途示范项目';
+    
+    if (greenhouses.length === 0) {
+        console.warn('数据库中没有大棚数据，使用默认虚拟大棚');
+        greenhouses = Array.from({ length: 20 }, (_, i) => ({
+            id: i + 1,
+            name: `大棚${String(i + 1).padStart(2, '0')}`,
+            status: Math.random() > 0.1 ? 'online' : 'offline'
+        }));
+        
+        // 如果是搜途示范项目，将第一个大棚改为"虚拟示范大棚"
+        if (isStProject && greenhouses.length > 0) {
+            greenhouses[0].name = '虚拟示范大棚';
+            greenhouses[0].isDemo = true;
+        }
+    } else {
+        // 如果数据库中有大棚数据，检查是否需要添加虚拟示范大棚
+        if (isStProject && greenhouses.length > 0) {
+            // 在第一个位置插入虚拟示范大棚
+            const demoGreenhouse = {
+                id: 'demo',
+                name: '虚拟示范大棚',
+                status: 'online',
+                isDemo: true
+            };
+            greenhouses.unshift(demoGreenhouse);
+        }
     }
+    
+    renderGreenhouses();
 }
 
-// 生成大棚网格
-function generateGreenhouseGrid() {
-    displayedCount = 0;
-    loadMoreGreenhouses();
-}
-
-// 加载更多大棚
-function loadMoreGreenhouses() {
+function renderGreenhouses() {
     const grid = document.getElementById('greenhouseGrid');
-    const totalCount = currentProject ? currentProject.greenhouses : 100;
+    if (!grid) return;
     
-    // 如果已经显示全部，则不再加载
-    if (displayedCount >= totalCount) {
-        return;
-    }
-
-    // 计算本次要显示的数量
-    const remaining = totalCount - displayedCount;
-    const toLoad = Math.min(DISPLAY_LIMIT, remaining);
-    
-    let html = '';
-    for (let i = displayedCount + 1; i <= displayedCount + toLoad; i++) {
-        const number = String(i).padStart(2, '0');
-        const isOnline = Math.random() > 0.1; // 90%概率在线
-        const statusClass = isOnline ? 'status-online' : 'status-offline';
-
-        html += `
-            <div class="greenhouse-card" onclick="openGreenhouse('${number}')">
-                <div class="number">大棚 ${number}</div>
-                <div class="status ${statusClass}" title="${isOnline ? '在线' : '离线'}"></div>
+    grid.innerHTML = greenhouses.map(gh => {
+        const idParam = typeof gh.id === 'string' ? `'${gh.id}'` : gh.id;
+        return `
+            <div class="greenhouse-card" onclick="viewGreenhouse(${idParam})">
+                <div class="number">${gh.name}</div>
+                <div class="status ${gh.status === 'online' ? 'status-online' : 'status-offline'}"></div>
             </div>
         `;
+    }).join('');
+}
+
+async function refreshGreenhouses() {
+    const btn = document.querySelector('.refresh-btn');
+    if (btn) {
+        btn.classList.add('spinning');
     }
-
-    // 追加到现有内容
-    grid.insertAdjacentHTML('beforeend', html);
-    displayedCount += toLoad;
-
-    // 如果还有更多大棚，添加"更多"按钮
-    if (displayedCount < totalCount) {
-        // 移除旧的"更多"按钮（如果存在）
-        const oldBtn = document.getElementById('loadMoreBtn');
-        if (oldBtn) {
-            oldBtn.remove();
+    
+    try {
+        await loadGreenhouses();
+        console.log('大棚列表已刷新');
+    } finally {
+        if (btn) {
+            setTimeout(() => btn.classList.remove('spinning'), 500);
         }
-
-        // 添加新的"更多"按钮
-        const remainingCount = totalCount - displayedCount;
-        const loadMoreHtml = `
-            <button id="loadMoreBtn" class="load-more-btn" onclick="loadMoreGreenhouses()">
-                <i class="fas fa-plus-circle"></i> 查看更多（还剩 ${remainingCount} 个）
-            </button>
-        `;
-        grid.insertAdjacentHTML('beforeend', loadMoreHtml);
     }
 }
 
-// 打开大棚监控
-function openGreenhouse(greenhouseNumber) {
-    const projectId = currentProject ? currentProject.id : 1;
-    window.location.href = `greenhouse.html?projectId=${projectId}&greenhouse=${greenhouseNumber}`;
+function viewGreenhouse(greenhouseId) {
+    // 检查是否是虚拟示范大棚
+    const greenhouse = greenhouses.find(gh => gh.id === greenhouseId || gh.id === 'demo');
+    if (greenhouse && greenhouse.isDemo) {
+        // 跳转到动画示范大棚页面
+        window.location.href = `demo-greenhouse.html?projectId=${projectId}&greenhouseId=demo`;
+    } else {
+        // 其他大棚使用原来的 greenhouse.html
+        window.location.href = `greenhouse.html?projectId=${projectId}&greenhouseId=${greenhouseId}`;
+    }
 }
 
-// 返回首页
 function goBack() {
     window.location.href = 'index.html';
 }

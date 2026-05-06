@@ -46,14 +46,30 @@ function initClock() {
 // 加载大棚信息
 function loadGreenhouseInfo() {
     const urlParams = new URLSearchParams(window.location.search);
-    const projectId = parseInt(urlParams.get('projectId')) || 1;
-    const greenhouse = urlParams.get('greenhouse') || '01';
+    // 支持UUID格式的项目ID
+    const projectId = urlParams.get('projectId') || urlParams.get('id');
+    // 支持greenhouseId和greenhouse两种参数名
+    const greenhouse = urlParams.get('greenhouse') || urlParams.get('greenhouseId') || '01';
+    
+    console.log('加载大棚信息:', { projectId, greenhouse });
 
     currentGreenhouse = greenhouse;
-
-    const project = projects.find(p => p.id === projectId) || projects[0];
-
-    document.getElementById('greenhouseTitle').textContent = `${project.name} - 大棚 ${greenhouse}`;
+    
+    // 如果是UUID格式，从数据库加载项目信息
+    if (projectId && typeof db !== 'undefined' && db.isAvailable()) {
+        db.getProjectById(projectId).then(data => {
+            if (data) {
+                const projectName = data.name || '未知项目';
+                document.getElementById('greenhouseTitle').textContent = `${projectName} - 大棚 ${greenhouse}`;
+            } else {
+                document.getElementById('greenhouseTitle').textContent = `大棚 ${greenhouse}`;
+            }
+        });
+    } else {
+        // 使用默认项目数据
+        const project = projects.find(p => p.id === parseInt(projectId)) || projects[0];
+        document.getElementById('greenhouseTitle').textContent = `${project.name} - 大棚 ${greenhouse}`;
+    }
 
     // 立即更新一次环境数据
     updateEnvData();

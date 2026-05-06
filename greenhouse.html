@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -7,12 +7,12 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        .monitor-container{flex-direction:column !important;padding:15px !important;gap:15px !important}
-        .top-row{display:flex !important;gap:15px;flex:1}
+        .monitor-container{flex-direction:column !important;padding:0 !important;gap:0 !important}
+        .top-row{display:flex !important;gap:0;flex:1}
         .left-panel{flex:3 !important}
-        .right-panel{flex:1 !important;display:flex;flex-direction:column;gap:15px}
+        .right-panel{flex:1 !important;display:flex;flex-direction:column;gap:10px;padding:10px 10px 0 0}
         .camera-section{background:white;border-radius:10px;padding:15px;box-shadow:0 4px 15px rgba(0,0,0,0.1);height:100%}
-        .camera-display{height:650px !important;border-radius:8px}
+        .camera-display{height:100% !important;border-radius:8px;position:relative}
         .greenhouse-animation-scene{position:relative;width:100%;height:100%;background:linear-gradient(180deg,#87CEEB 0%,#98D8E8 50%,#90EE90 100%);border-radius:8px;overflow:hidden}
         .steel-structure{position:absolute;top:0;left:0;right:0;height:80px;z-index:20}
         .steel-pole{position:absolute;width:8px;height:100%;background:linear-gradient(90deg,#8B8B8B,#A9A9A9,#8B8B8B);box-shadow:2px 0 4px rgba(0,0,0,0.3)}
@@ -47,9 +47,9 @@
         .light-glow{position:absolute;top:40px;left:50%;transform:translateX(-50%);width:120px;height:250px;background:linear-gradient(180deg,rgba(138,43,226,0.5),rgba(138,43,226,0.1),transparent);clip-path:polygon(20% 0%,80% 0%,100% 100%,0% 100%);opacity:0;transition:opacity 0.5s}
         .grow-light-unit.active .light-emitter{background:linear-gradient(180deg,#da70d6,#8a2be2)}
         .grow-light-unit.active .light-glow{opacity:1}
-        .sprinkler-system{position:absolute;top:270px;left:50%;transform:translateX(-50%);z-index:15;transition:left 8s ease-in-out}
-        .sprinkler-system.moving{animation:sprinklerMove 12s ease-in-out infinite}
-        @keyframes sprinklerMove{0%,100%{left:20%}50%{left:70%}}
+        .sprinkler-system{position:absolute;top:270px;left:20%;z-index:15;transition:left 0.5s ease}
+        .sprinkler-system.moving{animation:sprinklerMove 10s ease-in-out infinite}
+        @keyframes sprinklerMove{0%,100%{left:15%}50%{left:75%}}
         .sprinkler-pipe-main{width:250px;height:8px;background:linear-gradient(180deg,#4682B4,#2F4F4F);border-radius:4px;position:relative;display:flex;justify-content:space-around;align-items:center}
         .sprinkler-nozzle{position:relative;width:15px;height:15px;background:#4682B4;border-radius:50%}
         .mist-area{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:40px;height:120px;opacity:0;transition:opacity 0.5s}
@@ -67,10 +67,10 @@
         .leaf:last-child{right:0;transform:rotate(30deg)}
         .ground-cover{position:absolute;bottom:0;left:0;right:0;height:40px;background:linear-gradient(180deg,#8B7355,#654321)}
         .info-label{position:absolute;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);color:white;padding:8px 20px;border-radius:20px;font-size:13px;display:flex;gap:30px;z-index:30}
-        .control-panel-box{background:white;border-radius:10px;padding:15px;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
+        .control-panel-box{background:white;border-radius:10px;padding:15px;flex:1;display:flex;flex-direction:column}
         .control-panel-box h4{color:#333;margin-bottom:12px;font-size:14px}
         .env-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-        .env-item{background:#f8f9fa;padding:12px;border-radius:8px;text-align:center}
+        .env-item{background:#f8f9fa;padding:12px;border-radius:8px;text-align:center;display:flex;flex-direction:column;justify-content:center}
         .env-label{font-size:11px;color:#666;margin-bottom:5px}
         .env-value{font-size:20px;font-weight:bold}
         .control-grid{display:grid;grid-template-columns:1fr;gap:8px}
@@ -82,19 +82,19 @@
         .slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background-color:white;transition:.4s;border-radius:50%}
         input:checked+.slider{background-color:#667eea}
         input:checked+.slider:before{transform:translateX(22px)}
-        .ptz-panel{background:white;border-radius:10px;padding:25px;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
-        .ptz-panel h3{color:#333;margin-bottom:20px;text-align:center;font-size:16px}
-        .ptz-controls{display:flex;justify-content:center;align-items:center;gap:40px}
-        .ptz-directional{position:relative;width:130px;height:130px;background:#f8f9fa;border-radius:50%}
-        .ptz-btn{position:absolute;width:38px;height:38px;background:linear-gradient(135deg,#667eea,#4a5fc1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;box-shadow:0 2px 8px rgba(102,126,234,0.4);transition:all 0.2s}
+        .ptz-panel{background:white;border-radius:10px;padding:15px;flex:1;display:flex;flex-direction:column;box-shadow:0 4px 15px rgba(0,0,0,0.1)}
+        .ptz-panel h3{color:#333;margin-bottom:15px;text-align:center;font-size:14px}
+        .ptz-controls{display:flex;justify-content:center;align-items:center;gap:30px;flex:1}
+        .ptz-directional{position:relative;width:120px;height:120px;background:#f8f9fa;border-radius:50%}
+        .ptz-btn{position:absolute;width:36px;height:36px;background:linear-gradient(135deg,#667eea,#4a5fc1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:14px;box-shadow:0 2px 8px rgba(102,126,234,0.4);transition:all 0.2s}
         .ptz-btn:hover{transform:scale(1.1)}
-        .ptz-up{top:8px;left:50%;transform:translateX(-50%)}
-        .ptz-down{bottom:8px;left:50%;transform:translateX(-50%)}
-        .ptz-left{left:8px;top:50%;transform:translateY(-50%)}
-        .ptz-right{right:8px;top:50%;transform:translateY(-50%)}
-        .ptz-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:32px;background:#667eea;border-radius:50%}
-        .ptz-zoom{display:flex;flex-direction:column;gap:15px}
-        .ptz-zoom-btn{width:55px;height:55px;background:linear-gradient(135deg,#667eea,#4a5fc1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:28px;font-weight:bold;box-shadow:0 4px 12px rgba(102,126,234,0.4);transition:all 0.2s}
+        .ptz-up{top:6px;left:50%;transform:translateX(-50%)}
+        .ptz-down{bottom:6px;left:50%;transform:translateX(-50%)}
+        .ptz-left{left:6px;top:50%;transform:translateY(-50%)}
+        .ptz-right{right:6px;top:50%;transform:translateY(-50%)}
+        .ptz-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;background:#667eea;border-radius:50%}
+        .ptz-zoom{display:flex;flex-direction:column;gap:12px}
+        .ptz-zoom-btn{width:48px;height:48px;background:linear-gradient(135deg,#667eea,#4a5fc1);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:bold;box-shadow:0 4px 12px rgba(102,126,234,0.4);transition:all 0.2s}
         .ptz-zoom-btn:hover{transform:scale(1.1)}
     </style>
 </head>
@@ -109,7 +109,7 @@
             <div class="left-panel">
                 <div class="camera-section">
                     <div class="camera-display" id="cameraDisplay">
-                        <div class="camera-placeholder" id="cameraPlaceholder">
+                        <div class="camera-placeholder" id="cameraPlaceholder" style="display:none">
                             <i class="fas fa-video-slash" style="font-size:48px;margin-bottom:15px"></i>
                             <p>实时监控画面</p>
                         </div>
@@ -157,7 +157,6 @@
                                     <div class="hole"><div class="plant"><div class="plant-stem"></div><div class="plant-leaves"><div class="leaf"></div><div class="leaf"></div></div></div></div>
                                     <div class="hole"><div class="plant"><div class="plant-stem"></div><div class="plant-leaves"><div class="leaf"></div><div class="leaf"></div></div></div></div>
                                     <div class="hole"><div class="plant"><div class="plant-stem"></div><div class="plant-leaves"><div class="leaf"></div><div class="leaf"></div></div></div></div>
-                                    <div class="hole"><div class="plant"><div class="plant-stem"></div><div class="plant-leaves"><div class="leaf"></div><div class="leaf"></div></div></div></div>
                                 </div></div>
                             </div>
                             <div class="ground-cover"></div>
@@ -188,39 +187,52 @@
                     </div>
                 </div>
                 
-                <div class="control-panel-box" id="aiStrategyPanel" style="background:#f0f8ff;border-left:4px solid #667eea">
-                    <h4 style="color:#667eea"><i class="fas fa-brain"></i> 智能策略AI</h4>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-                        <span style="font-size:12px;color:#495057"><i class="fas fa-robot"></i> AI智能控制</span>
-                        <label class="switch"><input type="checkbox" onchange="toggleAIMode(this.checked)"><span class="slider"></span></label>
+                <div class="ptz-panel">
+                    <h3><i class="fas fa-video" style="color:#667eea"></i> 球型摄像头云台控制</h3>
+                    <div class="ptz-controls">
+                        <div class="ptz-directional">
+                            <div class="ptz-btn ptz-up" onclick="moveDome('up')">▲</div>
+                            <div class="ptz-btn ptz-down" onclick="moveDome('down')">▼</div>
+                            <div class="ptz-btn ptz-left" onclick="moveDome('left')"></div>
+                            <div class="ptz-btn ptz-right" onclick="moveDome('right')">▶</div>
+                            <div class="ptz-center"></div>
+                        </div>
+                        <div class="ptz-zoom">
+                            <div class="ptz-zoom-btn" onclick="console.log('放大')">+</div>
+                            <div class="ptz-zoom-btn" onclick="console.log('缩小')">-</div>
+                        </div>
                     </div>
-                    <div id="aiStatusText" style="font-size:11px;color:#6c757d;margin-top:8px">💡 开启后，AI将自动控制设备</div>
                 </div>
             </div>
         </div>
         
-        <div class="ptz-panel">
-            <h3><i class="fas fa-video" style="color:#667eea"></i> 球型摄像头云台控制</h3>
-            <div class="ptz-controls">
-                <div class="ptz-directional">
-                    <div class="ptz-btn ptz-up" onclick="moveDome('up')">▲</div>
-                    <div class="ptz-btn ptz-down" onclick="moveDome('down')">▼</div>
-                    <div class="ptz-btn ptz-left" onclick="moveDome('left')">◀</div>
-                    <div class="ptz-btn ptz-right" onclick="moveDome('right')">▶</div>
-                    <div class="ptz-center"></div>
-                </div>
-                <div class="ptz-zoom">
-                    <div class="ptz-zoom-btn" onclick="console.log('放大')">+</div>
-                    <div class="ptz-zoom-btn" onclick="console.log('缩小')">-</div>
-                </div>
+        <div class="control-panel-box" id="aiStrategyPanel" style="background:#f0f8ff;border-left:4px solid #667eea;margin:10px 10px 0 0">
+            <h4 style="color:#667eea"><i class="fas fa-brain"></i> 智能策略AI</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+                <span style="font-size:12px;color:#495057"><i class="fas fa-robot"></i> AI智能控制</span>
+                <label class="switch"><input type="checkbox" onchange="toggleAIMode(this.checked)"><span class="slider"></span></label>
             </div>
+            <div id="aiStatusText" style="font-size:11px;color:#6c757d;margin-top:8px">💡 开启后，AI将自动控制设备</div>
         </div>
         
-        <button class="back-btn" onclick="goBack()" style="width:100%;margin-top:15px"><i class="fas fa-arrow-left"></i> 返回项目列表</button>
+        <button class="back-btn" onclick="goBack()" style="width:fit-content;margin:10px 10px 10px 0"><i class="fas fa-arrow-left"></i> 返回项目列表</button>
     </div>
     
     <script src="js/greenhouse.js"></script>
     <script>
+        // 判断是大棚01还是大棚02
+        const params = new URLSearchParams(window.location.search);
+        const greenhouse = params.get('greenhouse');
+        
+        if (greenhouse === '02') {
+            document.getElementById('greenhouseTitle').innerText = '北京顺义智慧农场示范园 - 大棚02 实时监控';
+            document.getElementById('openNvrLink').style.display = 'block';
+            document.getElementById('cameraPlaceholder').style.display = 'none';
+            document.getElementById('animationScene').style.display = 'none';
+            const ptzPanel = document.querySelector('.ptz-panel');
+            if (ptzPanel) ptzPanel.style.display = 'none';
+        }
+        
         let aiModeEnabled=false;
         let domeRotationX=0,domeRotationY=0;
         function moveDome(direction){
@@ -236,7 +248,47 @@
         }
         function toggleAIMode(e){aiModeEnabled=e;const t=document.getElementById('aiStatusText');if(e){t.innerHTML='✅ AI智能控制已开启<br>正在监控环境参数并自动调节设备...';t.style.color='#28a745'}else{t.innerHTML='💡 开启后，AI将自动控制设备';t.style.color='#6c757d'}}
         function updateEnvData(){document.getElementById('envTemp').innerText=(20+Math.random()*15).toFixed(1)+'°C';document.getElementById('envHumidity').innerText=(50+Math.random()*30).toFixed(0)+'%';document.getElementById('envLight').innerText=Math.floor(2000+Math.random()*8000)+' Lux';document.getElementById('envCO2').innerText=Math.floor(350+Math.random()*200)+' ppm'}
-        window.addEventListener('DOMContentLoaded',function(){const e=new URLSearchParams(window.location.search);if(parseInt(e.get('projectId'))===1&&e.get('greenhouse')==='01'){document.getElementById('cameraPlaceholder').style.display='none';document.getElementById('animationScene').style.display='block'}updateEnvData();setInterval(updateEnvData,5000)});
+        window.addEventListener('DOMContentLoaded',function(){
+            const e=new URLSearchParams(window.location.search);
+            const projectId = parseInt(e.get('projectId'));
+            const greenhouseId = e.get('greenhouseId') || e.get('greenhouse');
+            
+            // 检查是否是搜途示范项目(id=1)的虚拟示范大棚
+            const isDemoGreenhouse = (projectId === 1) && (greenhouseId === 'demo' || greenhouseId === '01');
+            
+            if(isDemoGreenhouse){
+                // 显示动画场景,隐藏黑屏
+                document.getElementById('cameraPlaceholder').style.display='none';
+                document.getElementById('animationScene').style.display='block';
+                
+                // 默认开启喷灌系统移动效果
+                const sprinkler = document.getElementById('sprinklerSystem');
+                if(sprinkler) {
+                    sprinkler.classList.add('moving');
+                }
+                // 默认开启喷雾效果
+                document.querySelectorAll('.mist-area').forEach(area => area.classList.add('active'));
+                
+                // 默认开启补光灯
+                document.querySelectorAll('.grow-light-unit').forEach(unit => unit.classList.add('active'));
+                
+                // 默认开启风机旋转
+                document.querySelectorAll('.circulation-fan').forEach(fan => fan.classList.add('active'));
+                
+                // 同步开关状态
+                setTimeout(() => {
+                    document.querySelectorAll('.control-item input[type="checkbox"]').forEach(cb => {
+                        const label = cb.closest('.control-item').querySelector('.control-label').textContent;
+                        if(label.includes('补光灯') || label.includes('循环风机') || label.includes('喷灌')) {
+                            cb.checked = true;
+                        }
+                    });
+                }, 100);
+            }
+            
+            updateEnvData();
+            setInterval(updateEnvData,5000);
+        });
         function toggleDevice(e,t){
             if(e==='growLight'){
                 document.querySelectorAll('.grow-light-unit').forEach(e=>e.classList.toggle('active',t))

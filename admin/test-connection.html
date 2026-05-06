@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统联通测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 3px solid #667eea; padding-bottom: 10px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 2px solid #e0e0e0; border-radius: 8px; }
+        .test-section h2 { margin-top: 0; color: #667eea; }
+        .result { padding: 10px; margin: 5px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .loading { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        button { padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin: 5px; }
+        button:hover { background: #5568d3; }
+        pre { background: #f8f9fa; padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 系统联通测试</h1>
+        
+        <div class="test-section">
+            <h2>前端连接测试</h2>
+            <button onclick="testFrontend()">测试前端页面</button>
+            <div id="frontend-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>后端连接测试</h2>
+            <button onclick="testBackend()">测试后端登录</button>
+            <div id="backend-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>数据库连接测试</h2>
+            <button onclick="testDatabase()">测试数据库连接</button>
+            <div id="database-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>数据表测试</h2>
+            <button onclick="testTables()">测试数据表</button>
+            <div id="tables-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>认证测试</h2>
+            <button onclick="testAuth()">测试用户认证</button>
+            <div id="auth-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>综合测试结果</h2>
+            <div id="summary-result"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // 前端配置
+        const FRONTEND_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const FRONTEND_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+        
+        // 后端配置（应该和前端一致）
+        const BACKEND_URL = 'https://sdnvdsadldcrdahxmrsl.supabase.co';
+        const BACKEND_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbnZkc2FkbGRjcmRhaHhtcnNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MzQ0MDEsImV4cCI6MjA5MjQxMDQwMX0.MsfSsGif_CjdkmuISIsRNMkrivpFS2cHhh5tHgtUbRE';
+
+        const frontendClient = window.supabase.createClient(FRONTEND_URL, FRONTEND_KEY);
+        const backendClient = window.supabase.createClient(BACKEND_URL, BACKEND_KEY);
+
+        let testResults = {
+            frontend: false,
+            backend: false,
+            database: false,
+            tables: false,
+            auth: false
+        };
+
+        function showResult(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            const className = status === 'success' ? 'success' : status === 'error' ? 'error' : 'info';
+            element.innerHTML = `<div class="result ${className}">${message}</div>`;
+        }
+
+        async function testFrontend() {
+            showResult('frontend-result', 'loading', '⏳ 正在测试前端连接...');
+            
+            try {
+                const { data, error } = await frontendClient.from('projects').select('*').limit(1);
+                
+                if (error) {
+                    showResult('frontend-result', 'error', `❌ 前端连接失败: ${error.message}`);
+                    testResults.frontend = false;
+                } else {
+                    showResult('frontend-result', 'success', `✅ 前端连接成功！找到 ${data.length} 个项目`);
+                    testResults.frontend = true;
+                }
+            } catch (err) {
+                showResult('frontend-result', 'error', `❌ 前端连接异常: ${err.message}`);
+                testResults.frontend = false;
+            }
+            
+            updateSummary();
+        }
+
+        async function testBackend() {
+            showResult('backend-result', 'loading', '⏳ 正在测试后端连接...');
+            
+            try {
+                const { data, error } = await backendClient.from('projects').select('*').limit(1);
+                
+                if (error) {
+                    showResult('backend-result', 'error', `❌ 后端连接失败: ${error.message}`);
+                    testResults.backend = false;
+                } else {
+                    showResult('backend-result', 'success', `✅ 后端连接成功！配置正确`);
+                    testResults.backend = true;
+                }
+            } catch (err) {
+                showResult('backend-result', 'error', `❌ 后端连接异常: ${err.message}`);
+                testResults.backend = false;
+            }
+            
+            updateSummary();
+        }
+
+        async function testDatabase() {
+            showResult('database-result', 'loading', '⏳ 正在测试数据库连接...');
+            
+            try {
+                const { data, error } = await frontendClient.rpc('ping');
+                
+                if (error) {
+                    // ping 函数可能不存在，尝试查询系统表
+                    const { data: tables, error: tableError } = await frontendClient
+                        .from('information_schema.tables')
+                        .select('table_name')
+                        .eq('table_schema', 'public');
+                    
+                    if (tableError) {
+                        showResult('database-result', 'error', `❌ 数据库连接失败: ${tableError.message}`);
+                        testResults.database = false;
+                    } else {
+                        showResult('database-result', 'success', `✅ 数据库连接成功！共 ${tables.length} 个表`);
+                        testResults.database = true;
+                    }
+                } else {
+                    showResult('database-result', 'success', `✅ 数据库连接成功！`);
+                    testResults.database = true;
+                }
+            } catch (err) {
+                showResult('database-result', 'error', `❌ 数据库连接异常: ${err.message}`);
+                testResults.database = false;
+            }
+            
+            updateSummary();
+        }
+
+        async function testTables() {
+            showResult('tables-result', 'loading', '⏳ 正在测试数据表...');
+            
+            const tables = ['projects', 'greenhouses', 'devices', 'weather_stations', 'ai_strategies'];
+            let results = [];
+            
+            for (const table of tables) {
+                try {
+                    const { data, error, count } = await frontendClient
+                        .from(table)
+                        .select('*', { count: 'exact' });
+                    
+                    if (error) {
+                        results.push(`<div class="result error">❌ ${table}: ${error.message}</div>`);
+                    } else {
+                        results.push(`<div class="result success">✅ ${table}: ${count || data.length} 条记录</div>`);
+                    }
+                } catch (err) {
+                    results.push(`<div class="result error">❌ ${table}: ${err.message}</div>`);
+                }
+            }
+            
+            showResult('tables-result', 'info', results.join(''));
+            testResults.tables = results.every(r => r.includes('success'));
+            
+            updateSummary();
+        }
+
+        async function testAuth() {
+            showResult('auth-result', 'loading', '⏳ 正在测试用户认证...');
+            
+            try {
+                const { data, error } = await frontendClient.auth.getSession();
+                
+                if (error) {
+                    showResult('auth-result', 'error', `❌ 认证测试失败: ${error.message}`);
+                    testResults.auth = false;
+                } else if (data.session) {
+                    showResult('auth-result', 'success', `✅ 用户已登录: ${data.session.user.email}`);
+                    testResults.auth = true;
+                } else {
+                    showResult('auth-result', 'info', 'ℹ️ 用户未登录（需要先登录）');
+                    testResults.auth = true;
+                }
+            } catch (err) {
+                showResult('auth-result', 'error', `❌ 认证测试异常: ${err.message}`);
+                testResults.auth = false;
+            }
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const total = Object.keys(testResults).length;
+            const passed = Object.values(testResults).filter(Boolean).length;
+            const failed = total - passed;
+            
+            let summary = `<div class="result info">`;
+            summary += `<strong>测试进度:</strong> ${passed}/${total} 通过<br>`;
+            summary += `<strong>状态:</strong> `;
+            
+            if (passed === total) {
+                summary += `<span style="color: #155724;">✅ 全部通过！系统完全联通</span>`;
+            } else if (failed > 0) {
+                summary += `<span style="color: #721c24;">❌ ${failed} 项失败，请检查配置</span>`;
+            } else {
+                summary += `<span style="color: #856404;">⏳ 测试进行中...</span>`;
+            }
+            
+            summary += `</div>`;
+            
+            document.getElementById('summary-result').innerHTML = summary;
+        }
+
+        // 页面加载后自动测试
+        window.onload = function() {
+            setTimeout(() => testFrontend(), 500);
+            setTimeout(() => testBackend(), 1000);
+            setTimeout(() => testDatabase(), 1500);
+            setTimeout(() => testTables(), 2000);
+            setTimeout(() => testAuth(), 2500);
+        };
+    </script>
+</body>
+</html>

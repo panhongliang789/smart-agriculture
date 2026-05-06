@@ -1,1 +1,12 @@
 .vercel
+.vercel-tmp
+node_modules
+*.pyc
+__pycache__
+*.log
+.DS_Store
+*.backup
+*.bak
+*.bak2
+*.old
+nul
